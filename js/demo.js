@@ -437,7 +437,11 @@
     prepareRoast(runMode);
 
     if (cached) {
-      setHint("Pulling your last receipt…");
+      setHint("Saved verdict — same resume, same score.");
+      if (resultMode) {
+        resultMode.textContent =
+          (runMode === "full" ? "Full dossier" : "Quick roast") + " · saved";
+      }
       await sleep(550);
       finish(cached, runMode);
       return;
