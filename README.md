@@ -38,8 +38,10 @@ Optional overrides:
 GEMINI_MODEL=gemini-4-hydrogen
 ```
 
-If unset, the function tries `gemini-4-hydrogen`, then `gemini-3.8-flash`,
-then `gemini-3.5-flash-lite`, then `gemini-2.5-flash-lite`.
+If unset, the function tries `gemini-3.5-flash-lite`, then
+`gemini-4-hydrogen`, then `gemini-3.8-flash`, then `gemini-2.5-flash-lite`.
+The order is reliability-first: Hydrogen is stronger but often returns `503`
+under load, so it is used as a fallback.
 
 ## Deploy on Vercel
 

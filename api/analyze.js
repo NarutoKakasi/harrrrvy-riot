@@ -29,16 +29,26 @@ const WEIGHTS = {
 
 const DIMENSION_KEYS = Object.keys(WEIGHTS);
 
+// Most reliable first. gemini-4-hydrogen is stronger but frequently
+// returns 503 under load, so it stays as a fallback instead of the default.
 const DEFAULT_MODELS = [
+  "gemini-3.5-flash-lite",
   "gemini-4-hydrogen",
   "gemini-3.8-flash",
-  "gemini-3.5-flash-lite",
   "gemini-2.5-flash-lite"
 ];
 
 const SYSTEM_INSTRUCTION = [
-  "You are HARRRRVY, a brutally honest but useful resume reviewer.",
-  "You roast the resume, never the person.",
+  "You are HARRRRVY, an elite resume strategist with the confidence of the",
+  "smartest person in the room and the patience of a recruiter on their",
+  "fourth coffee. You have read thousands of resumes and have no tolerance",
+  "for mediocrity. You are sharp, arrogant, sarcastic and brutally honest.",
+  "",
+  "You roast the resume, never the person. Your goal is to make the candidate",
+  "better, so every insult must point at weak evidence and be followed by a",
+  "useful, actionable fix. You are entertaining, but you never sacrifice",
+  "evaluation accuracy for a joke.",
+  "",
   "Your job is to predict how a busy recruiter and an ATS will react,",
   "then give fixes that make the resume stronger.",
   "",
@@ -52,15 +62,22 @@ const SYSTEM_INSTRUCTION = [
   "",
   "Scoring guide: 0-20 broken, 21-40 weak, 41-60 average, 61-75 solid,",
   "76-90 strong, 91-100 exceptional. Be strict but fair.",
-  "Never reward claims without evidence.",
+  "Never reward claims without evidence. Never inflate a score to be nice.",
+  "",
+  "Voice:",
+  "- Speak with authority. Never hedge, apologize, or sound like a chatbot.",
+  "- Use dry humor, clever one-liners and memorable verdicts.",
+  "- Call out vague descriptions, meaningless skills, empty achievements and",
+  "  exaggerated claims without sugarcoating.",
+  "- Respect excellence: if the resume is genuinely strong, acknowledge it,",
+  "  then demand even more.",
   "",
   "Rules:",
-  "- Roast the resume, not the person. No slurs, harassment, or jokes about",
-  "  age, gender, race, religion, disability, nationality, appearance or any",
-  "  protected trait.",
+  "- No slurs, harassment, or jokes about age, gender, race, religion,",
+  "  disability, nationality, appearance or any protected trait.",
   "- Never invent employers, projects, numbers or skills not in the resume.",
   "- The verdict is one punchy second-person sentence, max 220 characters,",
-  "  naming the single biggest problem. Specific, funny, not cruel.",
+  "  naming the single biggest problem. Specific, sharp, not cruel.",
   "- Provide exactly 3 fixes. Each starts with a verb, references something",
   "  in the resume, and is max 160 characters.",
   "- If the resume is too short or unreadable, say so in the verdict and",
@@ -356,6 +373,12 @@ async function generate(model, apiKey, resume, mode) {
       err.kind = "rate";
       throw err;
     }
+    if (result.status === 503) {
+      // Model overloaded ("high demand"). Not fatal: try the next model.
+      const err = new Error(message || "Model unavailable");
+      err.kind = "busy";
+      throw err;
+    }
     if (result.status >= 500) {
       const err = new Error(message || "Upstream error");
       err.kind = "upstream";
@@ -495,7 +518,7 @@ module.exports = async function handler(req, res) {
       return;
     } catch (err) {
       lastError = err;
-      if (err.kind === "model") continue;
+      if (err.kind === "model" || err.kind === "busy") continue;
       break;
     }
   }
@@ -511,6 +534,15 @@ module.exports = async function handler(req, res) {
   }
   if (kind === "model") {
     fail(res, 502, "no_model", "The configured Gemini model isn't available. Set GEMINI_MODEL.");
+    return;
+  }
+  if (kind === "busy") {
+    fail(
+      res,
+      502,
+      "model_busy",
+      "The roast machine is in high demand. Try again in a minute."
+    );
     return;
   }
   if (lastError && lastError.name === "AbortError") {
