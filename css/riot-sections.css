@@ -160,9 +160,14 @@
   60% { transform: translateX(-4px); }
   80% { transform: translateX(3px); }
 }
+.input-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.input-choose { display: flex; align-items: center; gap: 8px 11px; flex-wrap: wrap; min-width: 0; }
+.pdf-btn { padding: 8px 13px; background: var(--accent2); box-shadow: 3px 3px 0 var(--ink); }
+.pdf-btn:hover { box-shadow: 5px 5px 0 var(--ink); }
+.pdf-btn span { font-size: 14px; line-height: 1; }
+.pdf-btn:disabled { opacity: 0.55; transform: none; box-shadow: 3px 3px 0 var(--ink); cursor: wait; }
+.input-or { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .input-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 9px 0 14px; flex-wrap: wrap; }
-.input-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; min-width: 0; }
-.input-sep { color: var(--muted); font-size: 10px; }
 .link {
   padding: 0;
   border-bottom: 2px solid var(--accent);
@@ -174,9 +179,10 @@
   text-transform: uppercase;
 }
 .link:hover { color: var(--accent); }
-.input-meta .hint { font-size: 8px; }
+.input-top .hint, .input-meta .hint { font-size: 8px; }
 #fileHint {
   max-width: 46%;
+  margin-left: auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -465,6 +471,7 @@
   .tile { min-height: 0; }
   .tile h3 { font-size: 1.2rem; }
   .modes { grid-template-columns: 1fr; }
+  #fileHint { max-width: 100%; margin-left: 0; text-align: left; }
   .result-main { grid-template-columns: 124px 1fr; gap: 13px; }
   .dossier { padding: 20px 16px 18px; }
   .dossier-head { flex-direction: column; gap: 12px; }
