@@ -431,6 +431,8 @@
 .footer .logo-mark { background: var(--accent); color: var(--ink); box-shadow: 3px 3px 0 var(--accent3); }
 .footer p { color: color-mix(in srgb, var(--bg) 68%, transparent); font-size: 11.5px; max-width: 38ch; }
 .footer .mono { margin-left: auto; font-size: 8.5px; color: color-mix(in srgb, var(--bg) 60%, transparent); }
+.footer a { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+.footer a:hover { color: var(--accent); }
 
 /* ---------- reveal tweak ---------- */
 .riot [data-reveal] { transform: translateY(24px) rotate(0.5deg); }
