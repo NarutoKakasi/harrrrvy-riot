@@ -1,8 +1,9 @@
 # Harrrrvy — Riot
 
 Standalone, no-build resume roaster in the neo-brutalist **Riot** direction.
-Paste a resume or upload a text-based PDF, get a real AI score, a roast, and
-three fixes.
+Paste a resume or upload a text-based PDF, get a real AI score, a quick roast,
+or a full dossier with a title, interview verdict, long roast, strengths,
+weaknesses and fixes.
 
 ## How it works
 
@@ -10,7 +11,8 @@ three fixes.
 - `js/demo.js` extracts text from a PDF in the browser (pdf.js) and posts the
   resume to `/api/analyze`.
 - `api/analyze.js` is a Vercel serverless function. It calls Google Gemini with
-  structured output and returns `{ score, dimensions, verdict, fixes }`.
+  structured output and returns `{ score, dimensions, verdict, fixes, dossier }`.
+  Quick roast returns `dossier: null`; full dossier returns the extended report.
 - The API key lives only in Vercel as `GEMINI_API_KEY`. It is never sent to the
   browser.
 - Requests use `store: false`, and the function does not log resume content.

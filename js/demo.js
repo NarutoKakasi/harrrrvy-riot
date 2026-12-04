@@ -40,6 +40,24 @@
   const stampEl = $("#stamp");
   const fixesEl = $("#fixes");
   const resultMode = $("#resultMode");
+  const resultEl = $(".result", stage);
+  const dossierEl = $("#dossier");
+  const dossierTitle = $("#dossierTitle");
+  const dossierQuote = $("#dossierQuote");
+  const dossierInterviewBox = $("#dossierInterviewBox");
+  const dossierInterview = $("#dossierInterview");
+  const dossierGlanceBlock = $("#dossierGlanceBlock");
+  const dossierGlance = $("#dossierGlance");
+  const dossierReasonBlock = $("#dossierReasonBlock");
+  const dossierReason = $("#dossierReason");
+  const dossierRoastBlock = $("#dossierRoastBlock");
+  const dossierRoast = $("#dossierRoast");
+  const dossierStrengthBlock = $("#dossierStrengthBlock");
+  const dossierStrengths = $("#dossierStrengths");
+  const dossierWeakBlock = $("#dossierWeakBlock");
+  const dossierWeaknesses = $("#dossierWeaknesses");
+  const dossierFixesBlock = $("#dossierFixesBlock");
+  const dossierFixes = $("#dossierFixes");
   const arc = $(".gauge-arc");
   const bars = $$(".rbar", stage);
   const modeButtons = $$(".mode");
@@ -163,12 +181,78 @@
       ? raw.fixes.map((f) => String(f).trim()).filter(Boolean).slice(0, 3)
       : [];
 
-    return { score: score, dimensions: dims, verdict: verdict, fixes: fixes };
+    const dossier =
+      raw && raw.dossier && typeof raw.dossier === "object" ? raw.dossier : null;
+
+    return { score: score, dimensions: dims, verdict: verdict, fixes: fixes, dossier: dossier };
+  }
+
+  function listHTML(items) {
+    return (items || [])
+      .map((item) => "<li>" + esc(String(item)) + "</li>")
+      .join("");
+  }
+
+  function renderDossier(result, runMode) {
+    if (!dossierEl) return;
+    if (dossierEl._timer) {
+      window.clearTimeout(dossierEl._timer);
+      dossierEl._timer = null;
+    }
+
+    const d = runMode === "full" ? result.dossier : null;
+    const has =
+      d &&
+      (d.title ||
+        d.firstGlance ||
+        d.roast ||
+        (d.strengths && d.strengths.length) ||
+        (d.weaknesses && d.weaknesses.length) ||
+        typeof d.interview === "boolean");
+
+    if (!has) {
+      dossierEl.hidden = true;
+      dossierEl.classList.remove("is-open");
+      return;
+    }
+
+    if (dossierTitle) dossierTitle.textContent = d.title || "The resume under review";
+    if (dossierQuote) dossierQuote.textContent = result.verdict || "";
+    if (dossierGlance) dossierGlance.textContent = d.firstGlance || "";
+    if (dossierReason) dossierReason.textContent = d.interviewReason || "";
+    if (dossierRoast) dossierRoast.textContent = d.roast || "";
+
+    if (dossierInterviewBox) {
+      const known = typeof d.interview === "boolean";
+      dossierInterviewBox.hidden = !known;
+      dossierInterviewBox.classList.toggle("is-no", known && !d.interview);
+      if (known && dossierInterview) dossierInterview.textContent = d.interview ? "Yes" : "No";
+    }
+
+    if (dossierGlanceBlock) dossierGlanceBlock.hidden = !d.firstGlance;
+    if (dossierReasonBlock) dossierReasonBlock.hidden = !d.interviewReason;
+    if (dossierRoastBlock) dossierRoastBlock.hidden = !d.roast;
+    if (dossierStrengthBlock) dossierStrengthBlock.hidden = !(d.strengths && d.strengths.length);
+    if (dossierWeakBlock) dossierWeakBlock.hidden = !(d.weaknesses && d.weaknesses.length);
+    if (dossierFixesBlock) dossierFixesBlock.hidden = !result.fixes.length;
+
+    if (dossierStrengths) dossierStrengths.innerHTML = listHTML(d.strengths);
+    if (dossierWeaknesses) dossierWeaknesses.innerHTML = listHTML(d.weaknesses);
+    if (dossierFixes) dossierFixes.innerHTML = listHTML(result.fixes.slice(0, 3));
+
+    dossierEl.hidden = false;
+    dossierEl.classList.remove("is-open");
+    dossierEl._timer = window.setTimeout(() => {
+      dossierEl._timer = null;
+      if (!dossierEl.hidden) dossierEl.classList.add("is-open");
+    }, 1100);
   }
 
   function showResult(result, runMode) {
     const score = result.score;
     const dims = DIMS.map((key) => result.dimensions[key]);
+
+    if (resultEl) resultEl.classList.toggle("is-full", runMode === "full");
 
     if (arc) {
       const offset = C * (1 - score / 100);
@@ -186,7 +270,7 @@
     if (stage) {
       stage.dataset.rxScore = String(score);
       stage.dataset.rxVerdict = stampEl ? stampEl.textContent : "Roasted";
-      stage.dataset.rxMode = runMode === "full" ? "FULL ASSESSMENT" : "QUICK ROAST";
+      stage.dataset.rxMode = runMode === "full" ? "FULL DOSSIER" : "QUICK ROAST";
     }
 
     bars.forEach((row, i) => {
@@ -205,6 +289,8 @@
         .map((fix, i) => "<li><span>0" + (i + 1) + "</span>" + esc(fix) + "</li>")
         .join("");
     }
+
+    renderDossier(result, runMode);
   }
 
   function finish(result, runMode) {
@@ -279,7 +365,7 @@
     const runMode = mode;
     const payloadText = text.length > MAX_RESUME ? text.slice(0, MAX_RESUME) : text;
     setBusy(true);
-    if (resultMode) resultMode.textContent = runMode === "full" ? "Full assessment" : "Quick roast";
+    if (resultMode) resultMode.textContent = runMode === "full" ? "Full dossier" : "Quick roast";
 
     // fresh glass if the previous one was already shattered
     let glass = $(".glass", stage);

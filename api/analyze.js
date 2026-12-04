@@ -2,7 +2,7 @@
    /api/analyze : Harrrrvy resume roast (Gemini, server-side)
    ============================================================
    POST { resume: string, mode: "quick" | "full" }
-   ->    { score, dimensions, verdict, fixes }
+   ->    { score, dimensions, verdict, fixes, dossier }
 
    The API key never reaches the browser. The resume is sent to
    Gemini with store:false and is not logged by this function.
@@ -111,6 +111,64 @@ const RESPONSE_SCHEMA = {
     }
   },
   required: ["dimensions", "verdict", "fixes"]
+};
+
+const FULL_RESPONSE_SCHEMA = {
+  type: "object",
+  properties: {
+    dimensions: RESPONSE_SCHEMA.properties.dimensions,
+    title: {
+      type: "string",
+      description: "A memorable 2-6 word codename for this resume. No quotes."
+    },
+    verdict: {
+      type: "string",
+      description: "One punchy second-person sentence naming the single biggest problem, max 220 characters."
+    },
+    firstGlance: {
+      type: "string",
+      description: "2-3 sentences on the recruiter's first impression and what it signals, max 450 characters."
+    },
+    interview: {
+      type: "boolean",
+      description: "True if Harrrrvy would interview this candidate, false if not."
+    },
+    interviewReason: {
+      type: "string",
+      description: "One sentence explaining the interview decision, max 220 characters."
+    },
+    roast: {
+      type: "string",
+      description: "A 90-150 word roast of the resume's evidence. Specific, funny, never the person."
+    },
+    strengths: {
+      type: "array",
+      description: "Exactly three real strengths visible in the resume.",
+      items: { type: "string" }
+    },
+    weaknesses: {
+      type: "array",
+      description: "Exactly three specific problems visible in the resume.",
+      items: { type: "string" }
+    },
+    fixes: {
+      type: "array",
+      description: "Exactly three concrete, actionable edits.",
+      items: { type: "string" }
+    }
+  },
+  required: [
+    "dimensions",
+    "title",
+    "verdict",
+    "firstGlance",
+    "interview",
+    "interviewReason",
+    "roast",
+    "strengths",
+    "weaknesses",
+    "fixes"
+  ]
 };
 
 /* ---------------- rate limit (best effort, per warm instance) ---------------- */
@@ -277,10 +335,10 @@ function looksLikeKeyProblem(message) {
 /* ---------------- Gemini ---------------- */
 
 async function callGemini(model, apiKey, resume, mode, structured) {
-  const modeLine =
-    mode === "full"
-      ? "Use the full-dossier lens: be thorough, but still return only the required JSON."
-      : "Use the quick-roast lens: fast, blunt, focused on the biggest problems.";
+  const full = mode === "full";
+  const modeLine = full
+    ? "Use the full-dossier lens: thorough, evidence-obsessed, still funny, but return only the required JSON."
+    : "Use the quick-roast lens: fast, blunt, focused on the biggest problems.";
 
   let prompt = [
     modeLine,
@@ -292,12 +350,35 @@ async function callGemini(model, apiKey, resume, mode, structured) {
     '"""'
   ].join("\n");
 
-  if (!structured) {
+  if (full) {
     prompt += [
       "",
-      "Return only a JSON object, with no markdown and no commentary, using this shape:",
-      '{"dimensions":{"impact":0,"technical":0,"projects":0,"ats":0,"readability":0,"originality":0},"verdict":"...","fixes":["...","...","..."]}'
+      "Build the full dossier with these fields:",
+      "- title: a memorable 2-6 word codename for this resume. No quotes.",
+      "- verdict: one punchy second-person sentence naming the single biggest problem (max 220 chars).",
+      "- firstGlance: 2-3 sentences on the recruiter's first impression and what it signals (max 450 chars).",
+      "- interview: true if you would interview this candidate, false if not.",
+      "- interviewReason: one sentence explaining that decision (max 220 chars).",
+      "- roast: a 90-150 word roast of the resume's evidence. Specific, funny, never the person (max 1200 chars).",
+      "- strengths: exactly 3 real strengths visible in the resume (max 160 chars each).",
+      "- weaknesses: exactly 3 specific problems visible in the resume (max 160 chars each).",
+      "- fixes: exactly 3 concrete edits (max 160 chars each).",
+      "Use the candidate's first name in the roast only if it appears in the resume.",
+      "Do not invent employers, projects, numbers or skills."
     ].join("\n");
+  }
+
+  if (!structured) {
+    prompt += full
+      ? [
+          "",
+          "Return only a JSON object, with no markdown and no commentary, using exactly the fields described above."
+        ].join("\n")
+      : [
+          "",
+          "Return only a JSON object, with no markdown and no commentary, using this shape:",
+          '{"dimensions":{"impact":0,"technical":0,"projects":0,"ats":0,"readability":0,"originality":0},"verdict":"...","fixes":["...","...","..."]}'
+        ].join("\n");
   }
 
   const payload = {
@@ -306,7 +387,7 @@ async function callGemini(model, apiKey, resume, mode, structured) {
     system_instruction: SYSTEM_INSTRUCTION,
     store: false,
     generation_config: {
-      max_output_tokens: mode === "full" ? 1400 : 900
+      max_output_tokens: full ? 2200 : 900
     }
   };
 
@@ -314,7 +395,7 @@ async function callGemini(model, apiKey, resume, mode, structured) {
     payload.response_format = {
       type: "text",
       mime_type: "application/json",
-      schema: RESPONSE_SCHEMA
+      schema: full ? FULL_RESPONSE_SCHEMA : RESPONSE_SCHEMA
     };
   }
 
@@ -403,7 +484,17 @@ async function generate(model, apiKey, resume, mode) {
 
 /* ---------------- normalise the model result ---------------- */
 
-function normalise(raw) {
+function cleanList(value, maxItems, maxChars) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  value.forEach((item) => {
+    const text = cleanText(item, maxChars);
+    if (text && !out.includes(text) && out.length < maxItems) out.push(text);
+  });
+  return out;
+}
+
+function normalise(raw, mode) {
   const source = raw && raw.dimensions ? raw.dimensions : {};
   const dimensions = {};
   let valid = 0;
@@ -426,11 +517,7 @@ function normalise(raw) {
     cleanText(raw && raw.verdict, 240) ||
     "The machine read it twice and still found nothing to hold on to.";
 
-  let fixes = Array.isArray(raw && raw.fixes)
-    ? raw.fixes.map((fix) => cleanText(fix, 170)).filter(Boolean)
-    : [];
-
-  fixes = fixes.filter((fix, index) => fixes.indexOf(fix) === index).slice(0, 3);
+  let fixes = cleanList(raw && raw.fixes, 3, 170);
 
   if (fixes.length < 2) {
     const fallback = [
@@ -449,11 +536,43 @@ function normalise(raw) {
     weighted += dimensions[key] * WEIGHTS[key];
   });
 
+  let dossier = null;
+  if (mode === "full") {
+    const title = cleanText(raw && raw.title, 80);
+    const firstGlance = cleanText(raw && raw.firstGlance, 520);
+    const interview =
+      typeof (raw && raw.interview) === "boolean" ? raw.interview : null;
+    const interviewReason = cleanText(raw && raw.interviewReason, 260);
+    const roast = cleanText(raw && raw.roast, 1400);
+    const strengths = cleanList(raw && raw.strengths, 3, 180);
+    const weaknesses = cleanList(raw && raw.weaknesses, 3, 180);
+
+    if (
+      title ||
+      firstGlance ||
+      roast ||
+      strengths.length ||
+      weaknesses.length ||
+      interview !== null
+    ) {
+      dossier = {
+        title: title,
+        firstGlance: firstGlance,
+        interview: interview,
+        interviewReason: interviewReason,
+        roast: roast,
+        strengths: strengths,
+        weaknesses: weaknesses
+      };
+    }
+  }
+
   return {
     score: Math.round(weighted / 100),
     dimensions: dimensions,
     verdict: verdict,
-    fixes: fixes
+    fixes: fixes,
+    dossier: dossier
   };
 }
 
@@ -513,7 +632,7 @@ module.exports = async function handler(req, res) {
   for (const model of models) {
     try {
       const raw = await generate(model, apiKey, capped, mode);
-      const result = normalise(raw);
+      const result = normalise(raw, mode);
       send(res, 200, result);
       return;
     } catch (err) {
