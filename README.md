@@ -1,5 +1,8 @@
 # Harrrrvy — Riot
 
+**Live:** https://harrrrvy.vercel.app/ — the old
+`harrrrvy-riot.vercel.app` address redirects here.
+
 Standalone, no-build resume roaster in the neo-brutalist **Riot** direction.
 Paste a resume or upload a text-based PDF, get a real AI score, a quick roast,
 or a full dossier with a title, interview verdict, long roast, strengths,
