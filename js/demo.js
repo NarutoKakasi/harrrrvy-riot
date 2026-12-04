@@ -154,6 +154,14 @@
     if (verdictEl) verdictEl.textContent = "Reading the damage…";
     if (stampEl) stampEl.textContent = "Awaiting";
     if (fixesEl) fixesEl.innerHTML = '<li class="fixes-empty">Your top fixes appear after the roast.</li>';
+    if (dossierEl) {
+      if (dossierEl._timer) {
+        window.clearTimeout(dossierEl._timer);
+        dossierEl._timer = null;
+      }
+      dossierEl.hidden = true;
+      dossierEl.classList.remove("is-open");
+    }
     bars.forEach((row) => {
       const fill = $(".fill", row);
       const val = $("[data-val]", row);
