@@ -359,26 +359,6 @@
 
 .machine-foot { display: flex; justify-content: space-between; gap: 10px; padding: 9px 16px; border-top: 3px solid var(--ink); background: var(--panel2); font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 
-/* ---------- stats ---------- */
-.stats {
-  position: relative;
-  z-index: 2;
-  width: 104%;
-  margin-left: -2%;
-  transform: rotate(-1deg);
-  background: var(--ink);
-  color: var(--bg);
-  border-top: 3px solid var(--ink);
-  border-bottom: 3px solid var(--ink);
-  padding: 46px 0;
-}
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
-.stat { padding-right: 20px; border-right: 2px solid color-mix(in srgb, var(--bg) 22%, transparent); }
-.stat:last-child { border-right: 0; }
-.stat-num { font-family: var(--font-display); font-size: clamp(2.6rem, 4.6vw, 3.8rem); line-height: 0.85; letter-spacing: -0.03em; color: var(--accent2); }
-.stat-unit { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent3); margin-left: 4px; }
-.stat p { margin-top: 9px; font-family: var(--font-mono); font-size: 9px; line-height: 1.6; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--bg) 72%, transparent); max-width: 24ch; }
-
 /* ---------- manifesto ---------- */
 .manifesto {
   position: relative;
@@ -461,7 +441,6 @@
   .tile-quote { text-align: left; }
   .demo-grid { grid-template-columns: 1fr; }
   .dossier-grid { grid-template-columns: 1fr; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 26px 18px; }
   .stat:nth-child(2) { border-right: 0; }
   .manifesto-foot svg { width: 90px; }
 }
@@ -485,7 +464,6 @@
   .gauge-score.is-max em { font-size: 0.72rem; }
   .verdict { min-height: 0; font-size: 1rem; }
   .rbar { grid-template-columns: 66px 1fr 24px; }
-  .stats-grid { grid-template-columns: 1fr; }
   .stat { border-right: 0; padding-right: 0; }
   .manifesto-foot { flex-direction: column; align-items: flex-start; }
   .manifesto-foot svg { display: none; }
