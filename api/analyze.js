@@ -533,7 +533,12 @@ module.exports = async function handler(req, res) {
     return;
   }
   if (kind === "model") {
-    fail(res, 502, "no_model", "The configured Gemini model isn't available. Set GEMINI_MODEL.");
+    fail(
+      res,
+      502,
+      "no_model",
+      "The roast machine is between models. Try again in a moment."
+    );
     return;
   }
   if (kind === "busy") {
