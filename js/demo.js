@@ -190,6 +190,10 @@
       arc.style.transition = "";
     }
     if (scoreNum) scoreNum.textContent = "??";
+    if (scoreNum) {
+      const scoreWrap = scoreNum.closest(".gauge-score");
+      if (scoreWrap) scoreWrap.classList.remove("is-max");
+    }
     if (verdictEl) verdictEl.textContent = "Reading the damage…";
     if (stampEl) stampEl.textContent = "Awaiting";
     if (fixesEl) fixesEl.innerHTML = '<li class="fixes-empty">Your top fixes appear after the roast.</li>';
@@ -307,6 +311,11 @@
       arc.style.strokeDashoffset = String(offset);
     }
     animateScore(score);
+
+    if (scoreNum) {
+      const scoreWrap = scoreNum.closest(".gauge-score");
+      if (scoreWrap) scoreWrap.classList.toggle("is-max", score >= 100);
+    }
 
     if (verdictEl) verdictEl.textContent = result.verdict;
     if (stampEl) {
