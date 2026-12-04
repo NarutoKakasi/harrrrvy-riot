@@ -415,7 +415,8 @@ async function callGemini(model, apiKey, resume, mode, structured, timeoutMs) {
     store: false,
     generation_config: {
       temperature: 0,
-      max_output_tokens: full ? 3000 : 1600
+      thinking_level: "minimal",
+      max_output_tokens: full ? 2000 : 1200
     }
   };
 
@@ -687,6 +688,7 @@ module.exports = async function handler(req, res) {
     try {
       const raw = await generate(model, apiKey, capped, mode, deadline);
       const result = normalise(raw, mode);
+      res.setHeader("X-Roast-Model", model);
       send(res, 200, result);
       return;
     } catch (err) {

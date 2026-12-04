@@ -82,7 +82,8 @@ Interactions API, so they are not used as defaults.
 - Limits: 15,000 characters per resume, 10 MB per PDF, and 8 roasts per IP per
   10 minutes (best effort on serverless).
 - The roast is blunt by design but never targets the person or protected traits.
-- Scoring runs at temperature `0` with explicit rubric anchors so the same resume
-  lands on a stable score. A model fallback can still move it by a point or two.
+- Scoring runs at temperature `0` with explicit rubric anchors and
+  `thinking_level: "minimal"` so the same resume lands on a stable score. A
+  model fallback can still move it by a point or two.
 - Respects `prefers-reduced-motion`.
 - Tested at 390px, 768px and 1440px with no horizontal overflow.
