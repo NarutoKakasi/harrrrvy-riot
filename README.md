@@ -1,37 +1,80 @@
 # Harrrrvy — Riot
 
-Standalone, no-build static prototype of the Harrrrvy resume-roast landing page in the
-neo-brutalist **Riot** direction.
+Standalone, no-build resume roaster in the neo-brutalist **Riot** direction.
+Paste a resume or upload a text-based PDF, get a real AI score, a roast, and
+three fixes.
+
+## How it works
+
+- `index.html` is a static page served from the repo root.
+- `js/demo.js` extracts text from a PDF in the browser (pdf.js) and posts the
+  resume to `/api/analyze`.
+- `api/analyze.js` is a Vercel serverless function. It calls Google Gemini with
+  structured output and returns `{ score, dimensions, verdict, fixes }`.
+- The API key lives only in Vercel as `GEMINI_API_KEY`. It is never sent to the
+  browser.
+- Requests use `store: false`, and the function does not log resume content.
 
 ## Local preview
 
-Open `index.html` in a browser. No install, no build step, no dependencies beyond Google Fonts.
-
-Optional local server (any static server works):
+Static files can be opened directly, but the roast needs the serverless
+function. Use the Vercel CLI to run both together:
 
 ```sh
-npx serve .
+npx vercel dev
 ```
+
+Then create `.env.local` (or set the variable in your shell) with:
+
+```sh
+GEMINI_API_KEY=your-key-here
+```
+
+Get a key from [Google AI Studio](https://aistudio.google.com/apikey).
+
+Optional overrides:
+
+```sh
+GEMINI_MODEL=gemini-4-hydrogen
+```
+
+If unset, the function tries `gemini-4-hydrogen`, then `gemini-3.8-flash`,
+then `gemini-3.5-flash-lite`, then `gemini-2.5-flash-lite`.
 
 ## Deploy on Vercel
 
 1. Push this folder to a GitHub repository.
 2. In Vercel, choose **Add New → Project** and import the repo.
-3. Framework preset: **Other**. Build command: none. Output directory: `.` (repo root).
-4. Deploy. Vercel serves `index.html` at `/`.
+3. Framework preset: **Other**. Build command: none. Output directory: `.`
+   (repo root). Vercel auto-detects `api/` as serverless functions.
+4. Add an environment variable:
+   - **Key:** `GEMINI_API_KEY`
+   - **Value:** your Gemini API key
+   - Environment: Production (and Preview if you want preview deploys to work)
+5. Redeploy so the function picks up the variable.
+6. Open the site and roast a resume. If the key is missing, the machine returns
+   a clear "not configured" error instead of a fake score.
 
 ## Files
 
 - `index.html` — the Riot landing page and roast machine
+- `api/analyze.js` — Gemini serverless endpoint, validation and rate limiting
+- `vercel.json` — gives the analyze function a 30-second timeout
+- `.env.example` — local environment template (`GEMINI_API_KEY`)
 - `css/base.css` — tokens, theme, nav, buttons, page chrome
 - `css/riot.css` — Riot hero, receipt card, glitch animations, cursor field
 - `css/riot-sections.css` — rubric, machine, stats, manifesto, CTA, footer
 - `css/breaks.css` — receipt-printer reveal
 - `js/fx.js` — particles, cursor-reactive halftone field, scroll FX, tilt, receipt reveal
-- `js/demo.js` — the interactive roast flow (simulated scoring)
+- `js/demo.js` — PDF extraction and the interactive roast flow
 
 ## Notes
 
-- The roast is simulated locally. Wire `js/demo.js` to the real AI endpoint before shipping.
+- PDFs must contain selectable text. Scanned/image-only PDFs are rejected with a
+  hint to paste the text (no OCR).
+- PDFs are read in the browser; only the extracted text is sent to the API.
+- Limits: 15,000 characters per resume, 10 MB per PDF, and 8 roasts per IP per
+  10 minutes (best effort on serverless).
+- The roast is blunt by design but never targets the person or protected traits.
 - Respects `prefers-reduced-motion`.
 - Tested at 390px, 768px and 1440px with no horizontal overflow.

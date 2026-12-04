@@ -1,6 +1,11 @@
 # Vercel
 .vercel
 
+# Local secrets
+.env
+.env.*
+!.env.example
+
 # Dependencies (not used here, kept for safety)
 node_modules
 

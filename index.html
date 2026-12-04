@@ -201,10 +201,15 @@
         <div class="demo-grid">
           <div class="panel input-panel">
             <div class="panel-head"><span class="mono label">01 &mdash; Your resume</span><span class="mono hint" id="charCount">0 / 15,000</span></div>
-            <textarea id="resumeText" spellcheck="false" aria-label="Paste your resume" placeholder="Paste your resume text here&hellip;"></textarea>
+            <textarea id="resumeText" spellcheck="false" maxlength="15000" aria-label="Paste your resume" placeholder="Paste your resume text here&hellip;"></textarea>
             <div class="input-meta">
-              <button class="link" id="useSample">Use a sample</button>
-              <span class="mono hint">PDF upload in prod</span>
+              <div class="input-actions">
+                <button type="button" class="link" id="useSample">Use a sample</button>
+                <span class="input-sep" aria-hidden="true">/</span>
+                <button type="button" class="link" id="pdfBtn">Upload PDF</button>
+                <input id="pdfFile" type="file" accept="application/pdf,.pdf" hidden />
+              </div>
+              <span class="mono hint" id="fileHint" aria-live="polite">Text PDF or paste</span>
             </div>
             <div class="modes" role="group" aria-label="Roast depth">
               <button class="mode is-active" data-mode="quick" aria-pressed="true">
@@ -286,7 +291,7 @@
       <h2 class="final-title" data-reveal>Get roasted.<br /><span class="hl lime">Get hired.</span></h2>
       <p class="final-sub" data-reveal>Your resume is already being judged. Might as well hear it from someone who'll tell you the truth.</p>
       <button class="btn btn-primary btn-xl magnetic" data-scroll-to="demo">Roast my resume <span aria-hidden="true">&rarr;</span></button>
-      <p class="micro">Resume not stored. Ego not covered.</p>
+      <p class="micro">Resume not stored by Harrrrvy. Ego not covered.</p>
     </div>
   </section>
 </main>
@@ -300,6 +305,7 @@
 </footer>
 
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/demo.js"></script>
 </body>

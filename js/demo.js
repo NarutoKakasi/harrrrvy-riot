@@ -1,5 +1,5 @@
 /* ============================================================
-   demo.js : the interactive roast flow
+   demo.js : PDF upload + real AI roast flow
    ============================================================ */
 (function () {
   "use strict";
@@ -7,6 +7,13 @@
   const $ = (s, c) => (c || document).querySelector(s);
   const $$ = (s, c) => Array.prototype.slice.call((c || document).querySelectorAll(s));
   const HRV = window.HRV || {};
+
+  const API = "/api/analyze";
+  const DIMS = ["impact", "technical", "projects", "ats", "readability", "originality"];
+  const MIN_CHARS = 40;
+  const MAX_RESUME = 15000;
+  const PDF_MAX_BYTES = 10 * 1024 * 1024;
+  const PDF_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
   const SAMPLE = [
     "ALEX SHARMA",
@@ -36,6 +43,9 @@
   const arc = $(".gauge-arc");
   const bars = $$(".rbar", stage);
   const modeButtons = $$(".mode");
+  const pdfBtn = $("#pdfBtn");
+  const pdfFile = $("#pdfFile");
+  const fileHint = $("#fileHint");
 
   const R = 68;
   const C = 2 * Math.PI * R;
@@ -51,74 +61,59 @@
     "Sharpening the verdict…"
   ];
 
-  const VERDICTS = {
-    low: [
-      "You listed Python. Impressive. Now show me what you've actually built.",
-      "Your resume says you're passionate. So does half the internet.",
-      "Recruiters give you six seconds. Yours gives them four reasons to leave.",
-      "This isn't a resume, it's a list of aspirations with formatting."
-    ],
-    mid: [
-      "There's potential here. Unfortunately, potential doesn't get interviews.",
-      "You've done things. Now say what changed because you did them.",
-      "Half of this is evidence. The other half is vibes. Guess which half gets read.",
-      "Competent — but camouflaged as everyone else. That's the problem."
-    ],
-    high: [
-      "Genuinely solid. Now stop hiding the numbers in paragraph three.",
-      "Close. Cut the adjectives, keep the outcomes, and this gets read.",
-      "This gets an interview — if a human ever gets past line one."
-    ]
-  };
-
-  const FIXES = [
-    "Replace “familiar with” with a shipped project and a number.",
-    "Add a metric to every bullet: %, $, users, latency, hours saved.",
-    "Cut the skills list in half. Keep only what you can defend live.",
-    "Lead with the outcome, not the responsibility.",
-    "Move your strongest project above your coursework. Nobody reads that far.",
-    "Delete “hardworking” and “passionate”. Show, don't testify.",
-    "Name the tools, the scale and the result — in that order."
-  ];
-
   let mode = "quick";
   let roasting = false;
+  let pdfBusy = false;
+
+  const esc = (s) =>
+    String(s).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[ch]));
+
+  const clamp = (n) => {
+    const v = Math.round(Number(n));
+    return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : null;
+  };
+
+  const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
   function setHint(text) {
     const hint = $(".glass-hint", stage);
     if (hint) hint.textContent = text;
   }
 
+  function setFileHint(text, isError) {
+    if (!fileHint) return;
+    fileHint.textContent = text;
+    fileHint.classList.toggle("is-error", !!isError);
+  }
+
   function updateCount() {
+    if (!textarea || !charCount) return;
     const n = textarea.value.length;
-    charCount.textContent = n.toLocaleString("en-US") + " / 15,000";
+    charCount.textContent = n.toLocaleString("en-US") + " / " + MAX_RESUME.toLocaleString("en-US");
   }
 
-  function analyse(text) {
-    let h = 2166136261;
-    for (let i = 0; i < text.length; i++) {
-      h ^= text.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+  function setBusy(on) {
+    roasting = on;
+    if (!roastBtn) return;
+    if (on) {
+      roastBtn.disabled = true;
+      roastBtn.classList.add("is-loading");
+    } else {
+      roastBtn.disabled = false;
+      roastBtn.classList.remove("is-loading");
+      roastBtn.innerHTML = 'Roast again <span aria-hidden="true">&rarr;</span>';
     }
-    h >>>= 0;
-
-    const base = 16 + (h % 20);
-    const dims = [];
-    for (let i = 0; i < 6; i++) {
-      let v = base + ((h >>> (i * 4)) % 19) - 6;
-      if (i === 3) v += 15;
-      if (i === 4) v += 7;
-      dims.push(Math.max(7, Math.min(94, v)));
-    }
-    const score = Math.round(dims.reduce((a, b) => a + b, 0) / dims.length);
-    return { score: score, dims: dims, seed: h };
-  }
-
-  function pick(list, seed) {
-    return list[seed % list.length];
+    if (pdfBtn) pdfBtn.disabled = on;
   }
 
   function animateScore(to) {
+    if (!scoreNum) return;
     const start = performance.now();
     const dur = 950;
     function step(now) {
@@ -137,10 +132,10 @@
       void arc.getBoundingClientRect();
       arc.style.transition = "";
     }
-    scoreNum.textContent = "??";
-    verdictEl.textContent = "Reading the damage…";
-    stampEl.textContent = "Awaiting";
-    fixesEl.innerHTML = '<li class="fixes-empty">Your top fixes appear after the roast.</li>';
+    if (scoreNum) scoreNum.textContent = "??";
+    if (verdictEl) verdictEl.textContent = "Reading the damage…";
+    if (stampEl) stampEl.textContent = "Awaiting";
+    if (fixesEl) fixesEl.innerHTML = '<li class="fixes-empty">Your top fixes appear after the roast.</li>';
     bars.forEach((row) => {
       const fill = $(".fill", row);
       const val = $("[data-val]", row);
@@ -149,8 +144,31 @@
     });
   }
 
-  function showResult(result) {
-    const { score, dims, seed } = result;
+  function normalise(raw) {
+    const source = raw && raw.dimensions ? raw.dimensions : {};
+    const dims = {};
+    DIMS.forEach((key) => { dims[key] = clamp(source[key]) ?? 0; });
+
+    let score = clamp(raw && raw.score);
+    if (score === null) {
+      score = Math.round(DIMS.reduce((sum, key) => sum + dims[key], 0) / DIMS.length);
+    }
+
+    const verdict =
+      String((raw && raw.verdict) || "")
+        .replace(/^["'“”]+|["'“”]+$/g, "")
+        .trim() || "The machine has spoken. It wasn't kind.";
+
+    const fixes = Array.isArray(raw && raw.fixes)
+      ? raw.fixes.map((f) => String(f).trim()).filter(Boolean).slice(0, 3)
+      : [];
+
+    return { score: score, dimensions: dims, verdict: verdict, fixes: fixes };
+  }
+
+  function showResult(result, runMode) {
+    const score = result.score;
+    const dims = DIMS.map((key) => result.dimensions[key]);
 
     if (arc) {
       const offset = C * (1 - score / 100);
@@ -159,14 +177,17 @@
     }
     animateScore(score);
 
-    const band = score < 32 ? "low" : score < 58 ? "mid" : "high";
-    verdictEl.textContent = "“" + pick(VERDICTS[band], seed) + "”";
+    if (verdictEl) verdictEl.textContent = result.verdict;
+    if (stampEl) {
+      stampEl.textContent =
+        score < 30 ? "Needs work" : score < 50 ? "Red flags" : score < 65 ? "Salvageable" : "Interview-ready?";
+    }
 
-    stampEl.textContent = score < 30 ? "Needs work" : score < 50 ? "Red flags" : score < 65 ? "Salvageable" : "Interview-ready?";
-
-    stage.dataset.rxScore = String(score);
-    stage.dataset.rxVerdict = stampEl.textContent;
-    stage.dataset.rxMode = mode === "full" ? "FULL ASSESSMENT" : "QUICK ROAST";
+    if (stage) {
+      stage.dataset.rxScore = String(score);
+      stage.dataset.rxVerdict = stampEl ? stampEl.textContent : "Roasted";
+      stage.dataset.rxMode = runMode === "full" ? "FULL ASSESSMENT" : "QUICK ROAST";
+    }
 
     bars.forEach((row, i) => {
       const fill = $(".fill", row);
@@ -177,44 +198,88 @@
       val.textContent = String(dims[i]);
     });
 
-    const order = [0, 1, 2, 3, 4, 5, 6].slice(0);
-    const picks = [];
-    for (let i = 0; i < (mode === "full" ? 3 : 2); i++) {
-      picks.push(FIXES[(seed + i * 3) % FIXES.length]);
+    if (fixesEl) {
+      const picks = result.fixes.slice(0, runMode === "full" ? 3 : 2);
+      if (!picks.length) picks.push("Add a number to the outcomes you already claim.");
+      fixesEl.innerHTML = picks
+        .map((fix, i) => "<li><span>0" + (i + 1) + "</span>" + esc(fix) + "</li>")
+        .join("");
     }
-    fixesEl.innerHTML = picks.map((f, i) => '<li><span>0' + (i + 1) + '</span>' + f + "</li>").join("");
   }
 
-  function finish(result) {
-    showResult(result);
+  function finish(result, runMode) {
+    showResult(result, runMode);
     window.setTimeout(() => {
       if (HRV.shatter) HRV.shatter(stage);
     }, 140);
-    window.setTimeout(() => {
-      roasting = false;
-      roastBtn.disabled = false;
-      roastBtn.classList.remove("is-loading");
-      roastBtn.innerHTML = 'Roast again <span aria-hidden="true">&rarr;</span>';
-    }, 1600);
+    window.setTimeout(() => setBusy(false), 1600);
   }
 
-  function roast() {
-    if (roasting) return;
-    const text = textarea.value.trim();
+  function apiError(status, payload) {
+    const err = new Error((payload && payload.message) || "Request failed");
+    err.status = status;
+    err.code = payload && payload.error;
+    return err;
+  }
 
-    if (text.length < 40) {
-      textarea.classList.remove("shake");
-      void textarea.offsetWidth;
-      textarea.classList.add("shake");
-      textarea.focus();
+  function fail(err) {
+    let msg = "The machine jammed. Try again in a moment.";
+    if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
+      msg = "The machine took too long. Try again.";
+    } else if (err && err.status === 429) {
+      msg = "Slow down. The machine needs a minute.";
+    } else if (err && err.status === 503) {
+      msg = "The roast machine isn't configured yet. Missing API key.";
+    } else if (err && err.status === 400) {
+      msg = "That resume didn't make it through. Try pasting the text.";
+    } else if (err && err.status === 502 && err.message) {
+      msg = err.message;
+    }
+
+    if (/Failed to fetch|NetworkError|Load failed/i.test(String(msg))) {
+      msg = "The machine jammed. Try again in a moment.";
+    }
+
+    if (scoreNum) scoreNum.textContent = "—";
+    if (verdictEl) verdictEl.textContent = msg;
+    if (stampEl) stampEl.textContent = "Jammed";
+    if (stage) {
+      stage.dataset.rxScore = "—";
+      stage.dataset.rxVerdict = "JAMMED";
+      stage.dataset.rxMode = mode === "full" ? "FULL ASSESSMENT" : "QUICK ROAST";
+    }
+    if (fixesEl) {
+      fixesEl.innerHTML =
+        "<li><span>01</span>Check your connection and try again.</li>" +
+        "<li><span>02</span>If it keeps failing, the machine may be out of tokens.</li>";
+    }
+
+    window.setTimeout(() => {
+      if (HRV.shatter) HRV.shatter(stage);
+    }, 140);
+    window.setTimeout(() => setBusy(false), 1600);
+  }
+
+  async function roast() {
+    if (roasting || pdfBusy) return;
+    const text = textarea ? textarea.value.trim() : "";
+
+    if (text.length < MIN_CHARS) {
+      if (textarea) {
+        textarea.classList.remove("shake");
+        void textarea.offsetWidth;
+        textarea.classList.add("shake");
+        textarea.focus();
+      }
       setHint("Add a few lines first");
+      setFileHint("Need at least " + MIN_CHARS + " characters", true);
       return;
     }
 
-    roasting = true;
-    roastBtn.disabled = true;
-    roastBtn.classList.add("is-loading");
-    resultMode.textContent = mode === "full" ? "Full assessment" : "Quick roast";
+    const runMode = mode;
+    const payloadText = text.length > MAX_RESUME ? text.slice(0, MAX_RESUME) : text;
+    setBusy(true);
+    if (resultMode) resultMode.textContent = runMode === "full" ? "Full assessment" : "Quick roast";
 
     // fresh glass if the previous one was already shattered
     let glass = $(".glass", stage);
@@ -222,10 +287,10 @@
       glass.remove();
       glass = null;
     }
-    if (!glass) HRV.ensureGlass(stage, LOADING[0]);
+    if (!glass && HRV.ensureGlass) HRV.ensureGlass(stage, LOADING[0]);
     glass = $(".glass", stage);
     if (glass) { glass.style.display = ""; glass.dataset.gone = ""; }
-    stage.classList.remove("is-shattered");
+    if (stage) stage.classList.remove("is-shattered");
 
     resetOutput();
 
@@ -234,22 +299,137 @@
     const ticker = window.setInterval(() => {
       step = (step + 1) % LOADING.length;
       setHint(LOADING[step]);
-    }, 620);
+    }, 1400);
 
-    const delay = mode === "full" ? 3000 : 2200;
+    const started = performance.now();
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 45000);
 
-    window.setTimeout(() => {
+    try {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resume: payloadText, mode: runMode }),
+        signal: controller.signal
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw apiError(res.status, data);
+      if (!data || typeof data.score === "undefined") throw new Error("Malformed response");
+
+      const wait = Math.max(0, 800 - (performance.now() - started));
+      if (wait) await sleep(wait);
+
+      window.clearTimeout(timeout);
       window.clearInterval(ticker);
-      const result = analyse(text);
-      finish(result);
-    }, delay);
+      finish(normalise(data), runMode);
+    } catch (err) {
+      window.clearTimeout(timeout);
+      window.clearInterval(ticker);
+      fail(err);
+    }
+  }
+
+  /* ---------------- PDF ---------------- */
+
+  async function extractPdfText(file) {
+    const lib = window.pdfjsLib;
+    if (!lib) throw new Error("PDF reader couldn't load. Paste the text instead.");
+    if (lib.GlobalWorkerOptions) lib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
+
+    const data = await file.arrayBuffer();
+    const pdf = await lib.getDocument({ data: data }).promise;
+    const pages = [];
+
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      const parts = [];
+      content.items.forEach((item) => {
+        if (!item || typeof item.str !== "string") return;
+        parts.push(item.str);
+        if (item.hasEOL) parts.push("\n");
+      });
+      pages.push(parts.join(" "));
+    }
+
+    const text = pages
+      .join("\n\n")
+      .replace(/[ \t]+/g, " ")
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+
+    if (text.replace(/\s+/g, "").length < MIN_CHARS) {
+      throw new Error("No readable text found — scanned PDF? Paste the text instead.");
+    }
+    return text;
+  }
+
+  async function handlePdf(file) {
+    if (!file || roasting || pdfBusy) return;
+
+    const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+    if (!isPdf) {
+      setFileHint("That isn't a PDF", true);
+      return;
+    }
+    if (file.size > PDF_MAX_BYTES) {
+      setFileHint("PDF is over 10MB", true);
+      return;
+    }
+
+    pdfBusy = true;
+    if (roastBtn) roastBtn.disabled = true;
+    if (pdfBtn) pdfBtn.disabled = true;
+    setFileHint("Reading PDF…");
+
+    try {
+      const text = await extractPdfText(file);
+      const limited = text.length > MAX_RESUME ? text.slice(0, MAX_RESUME) : text;
+      if (textarea) textarea.value = limited;
+      updateCount();
+      setFileHint(
+        file.name + " · " + limited.length.toLocaleString("en-US") + " chars" +
+          (text.length > MAX_RESUME ? " · trimmed" : "")
+      );
+    } catch (err) {
+      setFileHint(err && err.message ? err.message : "Couldn't read that PDF", true);
+    } finally {
+      pdfBusy = false;
+      if (pdfBtn) pdfBtn.disabled = false;
+      if (roastBtn && !roasting) roastBtn.disabled = false;
+      if (pdfFile) pdfFile.value = "";
+    }
   }
 
   /* ---------------- wiring ---------------- */
   if (textarea) {
     textarea.addEventListener("input", updateCount);
-    textarea.value = SAMPLE;
     updateCount();
+
+    ["dragenter", "dragover"].forEach((type) => {
+      textarea.addEventListener(type, (e) => {
+        if (!e.dataTransfer) return;
+        e.preventDefault();
+        textarea.classList.add("is-drop");
+      });
+    });
+    textarea.addEventListener("dragleave", () => textarea.classList.remove("is-drop"));
+    textarea.addEventListener("drop", (e) => {
+      textarea.classList.remove("is-drop");
+      if (!e.dataTransfer) return;
+      const file = Array.prototype.slice.call(e.dataTransfer.files || []).find(
+        (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name)
+      );
+      if (!file) return;
+      e.preventDefault();
+      handlePdf(file);
+    });
+  }
+
+  if (pdfBtn && pdfFile) {
+    pdfBtn.addEventListener("click", () => pdfFile.click());
+    pdfFile.addEventListener("change", () => handlePdf(pdfFile.files && pdfFile.files[0]));
   }
 
   modeButtons.forEach((btn) => {
@@ -268,8 +448,10 @@
   const useSample = $("#useSample");
   if (useSample) {
     useSample.addEventListener("click", () => {
+      if (!textarea) return;
       textarea.value = SAMPLE;
       updateCount();
+      setFileHint("Sample loaded");
       textarea.focus();
     });
   }
@@ -277,8 +459,10 @@
   const heroSample = $("#heroSample");
   if (heroSample) {
     heroSample.addEventListener("click", () => {
+      if (!textarea) return;
       textarea.value = SAMPLE;
       updateCount();
+      setFileHint("Sample loaded");
       const demo = document.getElementById("demo");
       if (demo) demo.scrollIntoView({ behavior: HRV.reduce ? "auto" : "smooth", block: "start" });
       window.setTimeout(roast, 650);
