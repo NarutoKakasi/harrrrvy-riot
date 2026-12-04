@@ -316,6 +316,8 @@
       msg = "Slow down. The machine needs a minute.";
     } else if (err && err.status === 503) {
       msg = "The roast machine isn't configured yet. Missing API key.";
+    } else if (err && err.status === 504) {
+      msg = "That roast took too long. Try Quick roast or try again.";
     } else if (err && err.status === 400) {
       msg = "That resume didn't make it through. Try pasting the text.";
     } else if (err && err.status === 502 && err.message) {

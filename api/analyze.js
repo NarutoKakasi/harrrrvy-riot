@@ -16,7 +16,8 @@ const MIN_CHARS = 40;
 const MAX_CHARS = 15000;
 const WINDOW_MS = 10 * 60 * 1000;
 const WINDOW_LIMIT = 8;
-const REQUEST_TIMEOUT_MS = 25000;
+const REQUEST_TIMEOUT_MS = 14000;
+const FUNCTION_BUDGET_MS = 27000;
 
 const WEIGHTS = {
   impact: 25,
@@ -139,7 +140,7 @@ const FULL_RESPONSE_SCHEMA = {
     },
     roast: {
       type: "string",
-      description: "A 90-150 word roast of the resume's evidence. Specific, funny, never the person."
+      description: "A 70-110 word roast of the resume's evidence. Specific, funny, never the person."
     },
     strengths: {
       type: "array",
@@ -334,7 +335,7 @@ function looksLikeKeyProblem(message) {
 
 /* ---------------- Gemini ---------------- */
 
-async function callGemini(model, apiKey, resume, mode, structured) {
+async function callGemini(model, apiKey, resume, mode, structured, timeoutMs) {
   const full = mode === "full";
   const modeLine = full
     ? "Use the full-dossier lens: thorough, evidence-obsessed, still funny, but return only the required JSON."
@@ -359,7 +360,7 @@ async function callGemini(model, apiKey, resume, mode, structured) {
       "- firstGlance: 2-3 sentences on the recruiter's first impression and what it signals (max 450 chars).",
       "- interview: true if you would interview this candidate, false if not.",
       "- interviewReason: one sentence explaining that decision (max 220 chars).",
-      "- roast: a 90-150 word roast of the resume's evidence. Specific, funny, never the person (max 1200 chars).",
+      "- roast: a 70-110 word roast of the resume's evidence. Specific, funny, never the person (max 1000 chars).",
       "- strengths: exactly 3 real strengths visible in the resume (max 160 chars each).",
       "- weaknesses: exactly 3 specific problems visible in the resume (max 160 chars each).",
       "- fixes: exactly 3 concrete edits (max 160 chars each).",
@@ -387,7 +388,7 @@ async function callGemini(model, apiKey, resume, mode, structured) {
     system_instruction: SYSTEM_INSTRUCTION,
     store: false,
     generation_config: {
-      max_output_tokens: full ? 2200 : 900
+      max_output_tokens: full ? 1600 : 900
     }
   };
 
@@ -406,7 +407,7 @@ async function callGemini(model, apiKey, resume, mode, structured) {
   if (structured) headers["Api-Revision"] = API_REVISION;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(GEMINI_ENDPOINT, {
@@ -428,11 +429,35 @@ async function callGemini(model, apiKey, resume, mode, structured) {
   }
 }
 
-async function generate(model, apiKey, resume, mode) {
+async function generate(model, apiKey, resume, mode, deadline) {
   let lastMessage = "";
 
   for (const structured of [true, false]) {
-    const result = await callGemini(model, apiKey, resume, mode, structured);
+    const remaining = deadline - Date.now();
+    if (remaining < 1500) {
+      const err = new Error("The roast ran out of time");
+      err.kind = "timeout";
+      throw err;
+    }
+
+    let result;
+    try {
+      result = await callGemini(
+        model,
+        apiKey,
+        resume,
+        mode,
+        structured,
+        Math.min(REQUEST_TIMEOUT_MS, remaining)
+      );
+    } catch (err) {
+      if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
+        const timeoutErr = new Error("Model timed out");
+        timeoutErr.kind = "busy";
+        throw timeoutErr;
+      }
+      throw err;
+    }
     const message = upstreamMessage(result.data);
 
     if (result.ok) {
@@ -627,11 +652,13 @@ module.exports = async function handler(req, res) {
 
   const capped = resume.length > MAX_CHARS ? resume.slice(0, MAX_CHARS) : resume;
   const models = modelList();
+  const deadline = Date.now() + FUNCTION_BUDGET_MS;
   let lastError = null;
 
   for (const model of models) {
+    if (deadline - Date.now() < 2000) break;
     try {
-      const raw = await generate(model, apiKey, capped, mode);
+      const raw = await generate(model, apiKey, capped, mode, deadline);
       const result = normalise(raw, mode);
       send(res, 200, result);
       return;
@@ -669,8 +696,8 @@ module.exports = async function handler(req, res) {
     );
     return;
   }
-  if (lastError && lastError.name === "AbortError") {
-    fail(res, 504, "timeout", "The roast took too long. Try again.");
+  if (kind === "timeout" || (lastError && (lastError.name === "AbortError" || lastError.name === "TimeoutError"))) {
+    fail(res, 504, "timeout", "The roast took too long. Try again, or use Quick roast.");
     return;
   }
   fail(res, 502, "upstream_error", "The roast machine jammed. Try again in a moment.");
