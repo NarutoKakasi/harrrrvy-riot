@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en" data-theme="roast" data-style="riot" data-fixed-theme="roast">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Harrrrvy &mdash; Roast your resume</title>
+<meta name="description" content="Harrrrvy roasts your resume: a brutally honest score, a 30-second roast, and the exact fixes. Free, no signup, no fluff." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/riot.css" />
+<link rel="stylesheet" href="css/riot-sections.css" />
+<link rel="stylesheet" href="css/breaks.css" />
+</head>
+<body class="riot">
+
+<div class="grain" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="Harrrrvy home">
+      <span class="logo-mark">H</span>
+      <span class="logo-word">Harrrrvy<em aria-hidden="true">🔥</em></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#rubric">Rubric</a>
+      <a href="#demo">Roast machine</a>
+      <a href="#receipts">Receipts</a>
+    </nav>
+    <a class="btn btn-small btn-primary magnetic" href="#demo">Get roasted</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-top">
+        <div class="sticker-row" aria-hidden="true">
+          <span class="sticker lime">100% free</span>
+          <span class="sticker yellow">no signup</span>
+          <span class="sticker paper">~30 sec</span>
+          <span class="sticker pink">no mercy</span>
+        </div>
+        <h1 class="display">
+          <span class="line">Your resume</span>
+          <span class="line">has already</span>
+          <span class="line">been <span class="hl is-glitch" data-text="rejected.">rejected.</span></span>
+        </h1>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="hero-copy">
+          <p class="lede">Harrrrvy tells you why before recruiters do. A brutally honest score, a 30-second roast, and the exact fixes &mdash; <span class="mark">no fluff, no fake encouragement.</span></p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg magnetic" data-scroll-to="demo">Roast my resume <span aria-hidden="true">&rarr;</span></button>
+            <button class="btn btn-ghost btn-lg magnetic" id="heroSample">Try a sample</button>
+          </div>
+          <ul class="trust">
+            <li><b aria-hidden="true">&#10003;</b> No signup</li>
+            <li><b aria-hidden="true">&#10003;</b> Text isn't stored</li>
+            <li><b aria-hidden="true">&#10003;</b> Paste or PDF</li>
+            <li><b aria-hidden="true">&#10003;</b> Free forever</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+        <div class="sunburst" aria-hidden="true"></div>
+        <div class="scorecard-tilt">
+          <div class="shatter-stage" id="heroStage">
+            <article class="receipt tilt">
+              <div class="rc-head">
+                <span class="rc-brand">HARRRRVY<sup>TM</sup></span>
+                <span class="rc-tag">Roast co.</span>
+              </div>
+              <div class="rc-meta"><span>TODAY</span><span>REF: HRV&ndash;0042</span></div>
+              <div class="rc-dash" aria-hidden="true"></div>
+              <div class="rc-score-row">
+                <div class="rc-score"><b>24</b><span>/100</span></div>
+                <div class="rc-stamp">Rejected</div>
+              </div>
+              <p class="rc-quote">&ldquo;Python, SQL, team player.&rdquo;<br /><span>Congratulations &mdash; half the internet has these skills.</span></p>
+              <div class="rc-dash" aria-hidden="true"></div>
+              <div class="rc-lines">
+                <div class="rc-line"><span>Impact</span><span class="track"><i style="--v:14%"></i></span><b>14</b></div>
+                <div class="rc-line"><span>Technical</span><span class="track"><i style="--v:31%"></i></span><b>31</b></div>
+                <div class="rc-line"><span>Projects</span><span class="track"><i style="--v:22%"></i></span><b>22</b></div>
+                <div class="rc-line"><span>ATS</span><span class="track"><i style="--v:54%"></i></span><b>54</b></div>
+                <div class="rc-line"><span>Readability</span><span class="track"><i style="--v:63%"></i></span><b>63</b></div>
+                <div class="rc-line"><span>Originality</span><span class="track"><i style="--v:12%"></i></span><b>12</b></div>
+              </div>
+              <div class="rc-dash" aria-hidden="true"></div>
+              <div class="rc-total"><span>Verdict</span><b>Needs work</b></div>
+              <div class="barcode" aria-hidden="true"></div>
+              <div class="rc-foot">Thank you for suffering</div>
+            </article>
+          </div>
+        </div>
+        <span class="stamp-badge" data-text="Rejected" aria-hidden="true">Rejected</span>
+        <span class="float-sticker fs1" aria-hidden="true">No<br />fluff</span>
+        <span class="float-sticker fs2" aria-hidden="true">6 sec<br />scan</span>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAPE ================= -->
+  <div class="tape" aria-hidden="true">
+    <div class="tape-track">
+      <div class="tape-chunk">
+        <span>Your resume says you're passionate</span><i>&#10033;</i>
+        <span class="hot">&ldquo;Familiar with&rdquo; means you opened the docs once</span><i>&#10033;</i>
+        <span>Potential doesn't get interviews</span><i>&#10033;</i>
+        <span class="hot">Six seconds. Four reasons to leave early</span><i>&#10033;</i>
+      </div>
+      <div class="tape-chunk">
+        <span>Your resume says you're passionate</span><i>&#10033;</i>
+        <span class="hot">&ldquo;Familiar with&rdquo; means you opened the docs once</span><i>&#10033;</i>
+        <span>Potential doesn't get interviews</span><i>&#10033;</i>
+        <span class="hot">Six seconds. Four reasons to leave early</span><i>&#10033;</i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RUBRIC ================= -->
+  <section class="section rubric" id="rubric">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="tape-chip">The rubric</span></p>
+        <h2 class="h2" data-reveal>Six ways to get read.<br /><span class="hl pink">Or wrecked.</span></h2>
+        <p class="section-lede" data-reveal style="--d:.1s">Every resume is scored on six weighted dimensions. No participation trophies. No vibe-based praise.</p>
+      </div>
+      <div class="bento" data-reveal style="--d:.12s">
+        <article class="tile tilt wide">
+          <div class="tile-top"><span class="tile-num">01</span><span class="tile-weight">25%</span></div>
+          <h3>Impact</h3>
+          <p>Quantified outcomes. Numbers that prove you moved something other than your mouse.</p>
+          <div class="tile-meter"><i style="--w:25%"></i></div>
+        </article>
+        <article class="tile tilt">
+          <div class="tile-top"><span class="tile-num">02</span><span class="tile-weight">20%</span></div>
+          <h3>Technical depth</h3>
+          <p>Real skills applied to real problems &mdash; not tutorial checklists.</p>
+          <div class="tile-meter"><i style="--w:20%"></i></div>
+        </article>
+        <article class="tile tilt">
+          <div class="tile-top"><span class="tile-num">03</span><span class="tile-weight">20%</span></div>
+          <h3>Project quality</h3>
+          <p>Shipped work with ownership, decisions and consequences.</p>
+          <div class="tile-meter"><i style="--w:20%"></i></div>
+        </article>
+        <article class="tile tilt">
+          <div class="tile-top"><span class="tile-num">04</span><span class="tile-weight">15%</span></div>
+          <h3>ATS readiness</h3>
+          <p>Parseable structure, keywords and formatting a recruiter can scan.</p>
+          <div class="tile-meter"><i style="--w:15%"></i></div>
+        </article>
+        <article class="tile tilt">
+          <div class="tile-top"><span class="tile-num">05</span><span class="tile-weight">10%</span></div>
+          <h3>Readability</h3>
+          <p>Clean sections, scannable bullets, zero formatting crimes.</p>
+          <div class="tile-meter"><i style="--w:10%"></i></div>
+        </article>
+        <article class="tile tilt full">
+          <div>
+            <div class="tile-top"><span class="tile-num">06</span><span class="tile-weight">10%</span></div>
+            <h3>Originality</h3>
+            <p>Positioning that stands out &mdash; not a template everyone downloaded in the same weekend.</p>
+            <div class="tile-meter"><i style="--w:10%"></i></div>
+          </div>
+          <p class="tile-quote">Templates are<br />camouflage.<br /><em>We see through them.</em></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROAST MACHINE ================= -->
+  <section class="section demo" id="demo">
+    <div class="wrap">
+      <div class="section-head split">
+        <div>
+          <p class="eyebrow"><span class="tape-chip">The roast machine</span></p>
+          <h2 class="h2" data-reveal>Paste it. Submit.<br /><span class="hl yellow">Suffer.</span></h2>
+        </div>
+        <p class="section-lede" data-reveal style="--d:.1s">Drop your resume, pick your poison, and let HRV-9000 do what recruiters do silently. Paper-thin feelings not included.</p>
+      </div>
+
+      <div class="machine" data-reveal>
+        <div class="machine-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="machine-name">HRV&ndash;9000 &middot; Resume Roast Machine</span>
+          <span class="machine-status"><i aria-hidden="true"></i>Online</span>
+        </div>
+
+        <div class="demo-grid">
+          <div class="panel input-panel">
+            <div class="panel-head"><span class="mono label">01 &mdash; Your resume</span><span class="mono hint" id="charCount">0 / 15,000</span></div>
+            <textarea id="resumeText" spellcheck="false" aria-label="Paste your resume" placeholder="Paste your resume text here&hellip;"></textarea>
+            <div class="input-meta">
+              <button class="link" id="useSample">Use a sample</button>
+              <span class="mono hint">PDF upload in prod</span>
+            </div>
+            <div class="modes" role="group" aria-label="Roast depth">
+              <button class="mode is-active" data-mode="quick" aria-pressed="true">
+                <span class="mode-top"><b>Quick roast</b><span class="badge">30 sec</span></span>
+                <span class="mode-desc">Fast. Funny. Brutal.</span>
+              </button>
+              <button class="mode" data-mode="full" aria-pressed="false">
+                <span class="mode-top"><b>Full dossier</b><span class="badge">2&ndash;4 min</span></span>
+                <span class="mode-desc">Every red flag, documented.</span>
+              </button>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block magnetic" id="roastBtn">Roast my resume <span aria-hidden="true">&rarr;</span></button>
+          </div>
+
+          <div class="panel output-panel">
+            <div class="shatter-stage" id="demoStage">
+              <div class="result">
+                <div class="panel-head"><span class="mono label">02 &mdash; The verdict</span><span class="mono hint" id="resultMode">Quick roast</span></div>
+                <div class="result-main">
+                  <div class="gauge">
+                    <svg viewBox="0 0 180 180" aria-hidden="true">
+                      <circle class="gauge-track" cx="90" cy="90" r="68" />
+                      <circle class="gauge-arc" cx="90" cy="90" r="68" />
+                    </svg>
+                    <div class="gauge-num"><span id="scoreNum">??</span><em>/100</em></div>
+                  </div>
+                  <div class="result-copy">
+                    <p class="verdict" id="verdict" aria-live="polite">Your verdict lands here.</p>
+                    <p class="verdict-sub">Six dimensions. Zero mercy.</p>
+                    <div class="stamp" id="stamp">Awaiting</div>
+                  </div>
+                </div>
+                <div class="result-bars">
+                  <div class="rbar"><span>Impact</span><i class="track"><b class="fill" data-fill></b></i><em data-val>&mdash;</em></div>
+                  <div class="rbar"><span>Technical</span><i class="track"><b class="fill" data-fill></b></i><em data-val>&mdash;</em></div>
+                  <div class="rbar"><span>Projects</span><i class="track"><b class="fill" data-fill></b></i><em data-val>&mdash;</em></div>
+                  <div class="rbar"><span>ATS</span><i class="track"><b class="fill" data-fill></b></i><em data-val>&mdash;</em></div>
+                  <div class="rbar"><span>Readability</span><i class="track"><b class="fill" data-fill></b></i><em data-val>&mdash;</em></div>
+                  <div class="rbar"><span>Originality</span><i class="track"><b class="fill" data-fill></b></i><em data-val>&mdash;</em></div>
+                </div>
+                <ul class="fixes" id="fixes"><li class="fixes-empty">Your fixes print out after the roast.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="machine-foot"><span>Model HRV&ndash;9000</span><span>Runs on caffeine &amp; disappointment</span><span>No refunds</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="stats" id="receipts">
+    <div class="wrap">
+      <div class="stats-grid" data-reveal>
+        <div class="stat"><span class="stat-num" data-count="6">0</span><span class="stat-unit">sec</span><p>Average recruiter scan before the verdict</p></div>
+        <div class="stat"><span class="stat-num" data-count="78">0</span><span class="stat-unit">%</span><p>Rejected before a human even reads them</p></div>
+        <div class="stat"><span class="stat-num" data-count="24">0</span><span class="stat-unit">/100</span><p>Average first roast score. Rough out here.</p></div>
+        <div class="stat"><span class="stat-num" data-count="0">0</span><span class="stat-unit">fluff</span><p>Tolerated. Not one ounce.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MANIFESTO ================= -->
+  <section class="manifesto">
+    <div class="wrap">
+      <p class="eyebrow"><span class="tape-chip ink">The manifesto</span></p>
+      <h2 class="manifesto-line" data-reveal>Potential<br /><em>doesn't</em> get<br />interviews.</h2>
+      <div class="manifesto-foot" data-reveal style="--d:.1s">
+        <p>Evidence does. Harrrrvy checks whether you have any.</p>
+        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M6 12c22 44 54 54 96 48M88 44l18 16-22 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL ================= -->
+  <section class="final">
+    <div class="wrap">
+      <p class="eyebrow"><span class="tape-chip ink">Free &middot; No signup &middot; No mercy</span></p>
+      <h2 class="final-title" data-reveal>Get roasted.<br /><span class="hl lime">Get hired.</span></h2>
+      <p class="final-sub" data-reveal>Your resume is already being judged. Might as well hear it from someone who'll tell you the truth.</p>
+      <button class="btn btn-primary btn-xl magnetic" data-scroll-to="demo">Roast my resume <span aria-hidden="true">&rarr;</span></button>
+      <p class="micro">Resume not stored. Ego not covered.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <a class="logo" href="#top"><span class="logo-mark">H</span><span class="logo-word">Harrrrvy<em aria-hidden="true">🔥</em></span></a>
+    <p>Roasts resumes, not people. AI-generated for career development.</p>
+    <span class="mono">&copy; 2026 Harrrrvy</span>
+  </div>
+</footer>
+
+
+<script src="js/fx.js"></script>
+<script src="js/demo.js"></script>
+</body>
+</html>
