@@ -34,8 +34,8 @@ const DIMENSION_KEYS = Object.keys(WEIGHTS);
 // return 503 or 404 on the Interactions API, so they are not defaults.
 const DEFAULT_MODELS = [
   "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
   "gemini-flash-lite-latest",
+  "gemini-3.1-flash-lite",
   "gemini-3-flash-preview",
   "gemini-3.6-flash"
 ];

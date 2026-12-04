@@ -99,6 +99,45 @@
 
   const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+  const CACHE_PREFIX = "hrv:roast:v1:";
+  const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+
+  function textHash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i += 1) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36) + "-" + text.length.toString(36);
+  }
+
+  function cacheKey(text, runMode) {
+    return CACHE_PREFIX + runMode + ":" + textHash(text);
+  }
+
+  function readCache(key) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return null;
+      const item = JSON.parse(raw);
+      if (!item || !item.saved || Date.now() - item.saved > CACHE_TTL) {
+        window.localStorage.removeItem(key);
+        return null;
+      }
+      return item.result || null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeCache(key, result) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify({ saved: Date.now(), result: result }));
+    } catch (err) {
+      // Storage can be full or blocked; caching is optional.
+    }
+  }
+
   function setHint(text) {
     const hint = $(".glass-hint", stage);
     if (hint) hint.textContent = text;
@@ -356,6 +395,24 @@
     window.setTimeout(() => setBusy(false), 1600);
   }
 
+  function prepareRoast(runMode) {
+    setBusy(true);
+    if (resultMode) resultMode.textContent = runMode === "full" ? "Full dossier" : "Quick roast";
+
+    // fresh glass if the previous one was already shattered
+    let glass = $(".glass", stage);
+    if (glass && glass.dataset.gone === "1") {
+      glass.remove();
+      glass = null;
+    }
+    if (!glass && HRV.ensureGlass) HRV.ensureGlass(stage, LOADING[0]);
+    glass = $(".glass", stage);
+    if (glass) { glass.style.display = ""; glass.dataset.gone = ""; }
+    if (stage) stage.classList.remove("is-shattered");
+
+    resetOutput();
+  }
+
   async function roast() {
     if (roasting || pdfBusy) return;
     const text = textarea ? textarea.value.trim() : "";
@@ -374,21 +431,17 @@
 
     const runMode = mode;
     const payloadText = text.length > MAX_RESUME ? text.slice(0, MAX_RESUME) : text;
-    setBusy(true);
-    if (resultMode) resultMode.textContent = runMode === "full" ? "Full dossier" : "Quick roast";
+    const key = cacheKey(payloadText, runMode);
+    const cached = readCache(key);
 
-    // fresh glass if the previous one was already shattered
-    let glass = $(".glass", stage);
-    if (glass && glass.dataset.gone === "1") {
-      glass.remove();
-      glass = null;
+    prepareRoast(runMode);
+
+    if (cached) {
+      setHint("Pulling your last receipt…");
+      await sleep(550);
+      finish(cached, runMode);
+      return;
     }
-    if (!glass && HRV.ensureGlass) HRV.ensureGlass(stage, LOADING[0]);
-    glass = $(".glass", stage);
-    if (glass) { glass.style.display = ""; glass.dataset.gone = ""; }
-    if (stage) stage.classList.remove("is-shattered");
-
-    resetOutput();
 
     let step = 0;
     setHint(LOADING[0]);
@@ -417,7 +470,9 @@
 
       window.clearTimeout(timeout);
       window.clearInterval(ticker);
-      finish(normalise(data), runMode);
+      const result = normalise(data);
+      writeCache(key, result);
+      finish(result, runMode);
     } catch (err) {
       window.clearTimeout(timeout);
       window.clearInterval(ticker);

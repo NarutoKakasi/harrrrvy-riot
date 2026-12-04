@@ -41,7 +41,7 @@ GEMINI_MODEL=gemini-4-hydrogen
 ```
 
 If unset, the function tries `gemini-3.5-flash-lite`, then
-`gemini-3.1-flash-lite`, then `gemini-flash-lite-latest`, then
+`gemini-flash-lite-latest`, then `gemini-3.1-flash-lite`, then
 `gemini-3-flash-preview`, then `gemini-3.6-flash`.
 The order is reliability-first and keeps the fallback scoring close to the
 primary model. The 3.8 and 4.x models often return `503` or `404` on the
@@ -85,5 +85,8 @@ Interactions API, so they are not used as defaults.
 - Scoring runs at temperature `0` with explicit rubric anchors and
   `thinking_level: "minimal"` so the same resume lands on a stable score. A
   model fallback can still move it by a point or two.
+- Roasting the exact same text again reuses the saved verdict in
+  `localStorage` for 30 days, so repeat scores stay identical without another
+  API call. Edit the resume or bump the cache prefix in `js/demo.js` to reset it.
 - Respects `prefers-reduced-motion`.
 - Tested at 390px, 768px and 1440px with no horizontal overflow.
