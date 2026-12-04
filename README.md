@@ -41,9 +41,11 @@ GEMINI_MODEL=gemini-4-hydrogen
 ```
 
 If unset, the function tries `gemini-3.5-flash-lite`, then
-`gemini-4-hydrogen`, then `gemini-3.8-flash`, then `gemini-2.5-flash-lite`.
-The order is reliability-first: Hydrogen is stronger but often returns `503`
-under load, so it is used as a fallback.
+`gemini-3.1-flash-lite`, then `gemini-flash-lite-latest`, then
+`gemini-3-flash-preview`, then `gemini-3.6-flash`.
+The order is reliability-first and keeps the fallback scoring close to the
+primary model. The 3.8 and 4.x models often return `503` or `404` on the
+Interactions API, so they are not used as defaults.
 
 ## Deploy on Vercel
 

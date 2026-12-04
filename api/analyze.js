@@ -30,13 +30,14 @@ const WEIGHTS = {
 
 const DIMENSION_KEYS = Object.keys(WEIGHTS);
 
-// Most reliable first. gemini-4-hydrogen is stronger but frequently
-// returns 503 under load, so it stays as a fallback instead of the default.
+// Most reliable first. The 4.x and 3.8 models are stronger but frequently
+// return 503 or 404 on the Interactions API, so they are not defaults.
 const DEFAULT_MODELS = [
   "gemini-3.5-flash-lite",
-  "gemini-4-hydrogen",
-  "gemini-3.8-flash",
-  "gemini-2.5-flash-lite"
+  "gemini-3.1-flash-lite",
+  "gemini-flash-lite-latest",
+  "gemini-3-flash-preview",
+  "gemini-3.6-flash"
 ];
 
 const SYSTEM_INSTRUCTION = [
@@ -414,7 +415,7 @@ async function callGemini(model, apiKey, resume, mode, structured, timeoutMs) {
     store: false,
     generation_config: {
       temperature: 0,
-      max_output_tokens: full ? 1600 : 900
+      max_output_tokens: full ? 3000 : 1600
     }
   };
 
