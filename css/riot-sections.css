@@ -225,9 +225,10 @@
 .gauge-track, .gauge-arc { fill: none; stroke-width: 9; }
 .gauge-track { stroke: color-mix(in srgb, var(--ink) 12%, transparent); }
 .gauge-arc { stroke: var(--accent); stroke-linecap: butt; }
-.gauge-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2px; font-family: var(--font-display); }
-.gauge-num span { font-size: 2.8rem; line-height: 1; letter-spacing: -0.04em; }
-.gauge-num em { font-family: var(--font-mono); font-style: normal; font-size: 9px; color: var(--muted); align-self: flex-end; margin-bottom: 23px; }
+.gauge-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); }
+.gauge-score { display: inline-flex; align-items: baseline; gap: 1px; }
+.gauge-num #scoreNum { font-size: 2.8rem; line-height: 1; letter-spacing: -0.04em; }
+.gauge-num em { font-family: var(--font-mono); font-style: normal; font-size: 1rem; color: var(--muted); letter-spacing: -0.02em; }
 .verdict { font-weight: 600; font-size: clamp(1.05rem, 1.5vw, 1.28rem); line-height: 1.25; min-height: 3.6em; margin-bottom: 7px; }
 .verdict-sub { color: var(--muted); font-size: 10px; font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 11px; }
 .stamp {
@@ -469,8 +470,8 @@
   .dossier-split { grid-template-columns: 1fr; }
   .dossier-sig { flex-direction: column; gap: 5px; }
   .gauge { width: 124px; }
-  .gauge-num span { font-size: 2.2rem; }
-  .gauge-num em { margin-bottom: 18px; }
+  .gauge-num #scoreNum { font-size: 2.2rem; }
+  .gauge-num em { font-size: 0.82rem; }
   .verdict { min-height: 0; font-size: 1rem; }
   .rbar { grid-template-columns: 66px 1fr 24px; }
   .stats-grid { grid-template-columns: 1fr; }
