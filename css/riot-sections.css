@@ -265,9 +265,9 @@
 .rbar:nth-child(6) .fill { background: var(--accent3); }
 .rbar em { font-style: normal; text-align: right; color: var(--ink); font-weight: 700; }
 .fixes { display: grid; gap: 6px; margin-top: auto; padding-top: 9px; border-top: 2px dashed color-mix(in srgb, var(--ink) 34%, transparent); }
-.fixes li { display: flex; gap: 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
-.fixes li span { flex: none; font-family: var(--font-mono); font-size: 8px; font-weight: 700; color: var(--accent); padding-top: 3px; }
-.fixes .fixes-empty { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; }
+.fixes li { display: flex; gap: 8px; color: var(--ink); font-size: 13px; line-height: 1.5; }
+.fixes li span { flex: none; font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--accent); padding-top: 3px; }
+.fixes .fixes-empty { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
 
 /* ---------- full dossier ---------- */
 .dossier {
@@ -283,8 +283,8 @@
 }
 .dossier.is-open { opacity: 1; transform: none; }
 .dossier-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
-.dossier-kicker { color: var(--accent); font-size: 8px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 6px; }
-.dossier-title { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 0.98; letter-spacing: -0.02em; max-width: 22ch; }
+.dossier-kicker { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 6px; }
+.dossier-title { font-family: var(--font-display); font-size: clamp(1.7rem, 3.5vw, 2.5rem); line-height: 0.98; letter-spacing: -0.02em; max-width: 24ch; }
 .dossier-interview {
   flex: none;
   display: grid;
@@ -296,8 +296,8 @@
   transform: rotate(1.6deg);
   text-align: center;
 }
-.dossier-interview .mono { font-size: 7px; letter-spacing: 0.12em; text-transform: uppercase; }
-.dossier-interview b { font-family: var(--font-display); font-size: 1.15rem; line-height: 1; text-transform: uppercase; }
+.dossier-interview .mono { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
+.dossier-interview b { font-family: var(--font-display); font-size: 1.3rem; line-height: 1; text-transform: uppercase; }
 .dossier-interview.is-no { background: var(--accent); }
 .dossier-quote {
   margin-bottom: 18px;
@@ -324,16 +324,16 @@
   text-transform: uppercase;
   color: var(--muted);
 }
-.dossier-block p { font-size: 12px; line-height: 1.55; }
+.dossier-block p { font-size: 14px; line-height: 1.6; }
 .dossier-roast { margin-bottom: 14px; border-left: 7px solid var(--accent); }
-.dossier-roast p { font-size: 12.5px; line-height: 1.62; }
+.dossier-roast p { font-size: 14px; line-height: 1.65; }
 .dossier-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
 .dossier-list { display: grid; gap: 6px; }
-.dossier-list li { display: flex; gap: 7px; font-size: 11.5px; line-height: 1.45; }
+.dossier-list li { display: flex; gap: 7px; font-size: 13px; line-height: 1.5; }
 .dossier-list li::before { content: "+"; flex: none; font-family: var(--font-mono); font-weight: 700; color: #2f7d00; }
 .dossier-list.is-bad li::before { content: "–"; color: var(--accent); }
 .dossier-fixes { display: grid; gap: 8px; counter-reset: fix; }
-.dossier-fixes li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 11.5px; line-height: 1.45; }
+.dossier-fixes li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 13px; line-height: 1.5; }
 .dossier-fixes li::before {
   counter-increment: fix;
   content: "0" counter(fix);
@@ -351,7 +351,7 @@
   padding-top: 10px;
   border-top: 2px dashed color-mix(in srgb, var(--ink) 34%, transparent);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
