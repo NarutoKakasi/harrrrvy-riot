@@ -362,6 +362,7 @@
       ".verdict{font-size:18px;font-weight:600;margin:12px 0 0}.stamp{display:inline-block;margin-top:12px;padding:6px 10px;border:2px solid #ff2e88;color:#ff2e88;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}" +
       ".bar{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em}.bar i{display:block;height:10px;border:2px solid #12100e;background:#fffdf7}.bar i b{display:block;height:100%}.bar em{font-style:normal;text-align:right;font-weight:700}" +
       "ol,ul{margin:0;padding-left:20px}li{margin:4px 0}.muted{color:#6f5e52}footer{margin-top:36px;border-top:2px dashed #12100e;padding-top:10px;font-size:11px;color:#6f5e52}" +
+      ".site-link{display:inline-block;margin-top:14px;padding:10px 18px;border-radius:999px;border:2px solid #12100e;background:#ff2e88;color:#fff3df;text-decoration:none;font:700 12px/1 \"Helvetica Neue\",Arial,sans-serif}" +
       "</style></head><body><main>" +
       "<h1>Harrrrvy</h1><p class=\"muted\">Full dossier - roasted " + esc(today()) + "</p>" +
       '<div class="score">' + score + "<small>/100</small></div>" +
@@ -379,7 +380,8 @@
       (dossier.roast ? "<h4>The roast</h4><p>" + esc(dossier.roast) + "</p>" : "") +
       (dossier.strengths && dossier.strengths.length ? "<h4>What's saving them</h4><ul>" + list(dossier.strengths) + "</ul>" : "") +
       (dossier.weaknesses && dossier.weaknesses.length ? "<h4>What's hurting them</h4><ul>" + list(dossier.weaknesses) + "</ul>" : "") +
-      "<footer>harrrrvy.vercel.app - I don't reject people. I reject weak evidence.</footer>" +
+      "<footer>harrrrvy.vercel.app - I don't reject people. I reject weak evidence.<br>" +
+      '<a class="site-link" href="https://harrrrvy.vercel.app" target="_blank" rel="noopener">Tap here to visit our website</a></footer>' +
       "</main></body></html>";
 
     saveBlob(new Blob([html], { type: "text/html;charset=utf-8" }), "harrrrvy-dossier-" + score + ".html");
@@ -669,6 +671,22 @@
       doc.setTextColor(MUTED);
       doc.text("harrrrvy.vercel.app", M, H - 33);
       doc.text("Page " + p + " of " + total, W - M, H - 33, { align: "right" });
+
+      /* clickable website button */
+      const linkLabel = "Tap here to visit our website";
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      const linkW = Math.max(150, doc.getTextWidth(linkLabel) + 34);
+      const linkH = 20;
+      const linkX = (W - linkW) / 2;
+      const linkY = H - linkH - 8;
+      doc.setFillColor(PINK);
+      doc.setDrawColor(INK);
+      doc.setLineWidth(1);
+      doc.roundedRect(linkX, linkY, linkW, linkH, 6, 6, "FD");
+      doc.setTextColor(CREAM);
+      doc.text(linkLabel, W / 2, linkY + linkH / 2 + 2.8, { align: "center" });
+      doc.link(linkX, linkY, linkW, linkH, { url: "https://harrrrvy.vercel.app" });
     }
 
     doc.setProperties({
