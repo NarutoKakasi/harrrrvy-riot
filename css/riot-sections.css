@@ -72,7 +72,7 @@
 .tile p { color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 42ch; }
 .tile.full h3 { font-size: 2.1rem; }
 .tile-meter { margin-top: auto; height: 12px; border: 2px solid var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.tile-meter i { display: block; height: 100%; width: var(--w); background: var(--accent); }
+.tile-meter i { display: block; height: 100%; width: var(--w); background: red; }
 .tile:nth-child(2) .tile-meter i { background: var(--accent2); }
 .tile:nth-child(3) .tile-meter i { background: var(--accent3); }
 .tile:nth-child(4) .tile-meter i { background: var(--ink); }
