@@ -506,6 +506,7 @@ body.riot::before {
 .rc-line b { text-align: right; color: var(--ink); font-weight: 700; }
 .rc-line .track { height: 8px; border: 2px solid var(--ink); border-radius: 2px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
 .rc-line .track i { display: block; height: 100%; width: var(--v); background: var(--accent); }
+.rc-line:nth-child(1) .track i { background: var(--accent); }
 .rc-line:nth-child(2) .track i { background: var(--accent2); }
 .rc-line:nth-child(3) .track i { background: var(--accent3); }
 .rc-line:nth-child(4) .track i { background: var(--ink); }
