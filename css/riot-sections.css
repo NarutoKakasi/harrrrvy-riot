@@ -77,7 +77,6 @@
 .tile:nth-child(3) .tile-meter i { background: var(--accent3); }
 .tile:nth-child(4) .tile-meter i { background: var(--ink); }
 .tile:nth-child(5) .tile-meter i { background: var(--accent2); }
-.tile:nth-child(6) .tile-meter i { background: var(--accent3); }
 .riot .tile-quote {
   font-family: var(--serif);
   font-style: italic;
