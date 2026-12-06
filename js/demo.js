@@ -64,6 +64,10 @@
   const pdfBtn = $("#pdfBtn");
   const pdfFile = $("#pdfFile");
   const fileHint = $("#fileHint");
+  const resultActions = $("#resultActions");
+  const downloadBtn = $("#downloadBtn");
+  const downloadLabel = $("#downloadLabel");
+  const downloadNote = $("#downloadNote");
 
   const R = 68;
   const C = 2 * Math.PI * R;
@@ -82,6 +86,8 @@
   let mode = "quick";
   let roasting = false;
   let pdfBusy = false;
+  let lastResult = null;
+  let lastRunMode = "quick";
 
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (ch) => ({
@@ -183,6 +189,10 @@
   }
 
   function resetOutput() {
+    lastResult = null;
+    if (resultActions) resultActions.hidden = true;
+    if (downloadNote) downloadNote.textContent = "";
+    if (downloadBtn) downloadBtn.disabled = false;
     if (arc) {
       arc.style.transition = "none";
       arc.style.strokeDashoffset = String(C);
@@ -347,6 +357,15 @@
     }
 
     renderDossier(result, runMode);
+
+    lastResult = result;
+    lastRunMode = runMode;
+    if (downloadLabel) {
+      downloadLabel.textContent = runMode === "full" ? "Download report (PDF)" : "Download poster (PNG)";
+    }
+    if (downloadNote) downloadNote.textContent = "";
+    if (downloadBtn) downloadBtn.disabled = false;
+    if (resultActions) resultActions.hidden = false;
   }
 
   function finish(result, runMode) {
@@ -365,6 +384,10 @@
   }
 
   function fail(err) {
+    lastResult = null;
+    if (resultActions) resultActions.hidden = true;
+    if (downloadNote) downloadNote.textContent = "";
+    if (downloadBtn) downloadBtn.disabled = false;
     let msg = "The machine jammed. Try again in a moment.";
     if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
       msg = "The machine took too long. Try again.";
@@ -608,6 +631,29 @@
   });
 
   if (roastBtn) roastBtn.addEventListener("click", roast);
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", async () => {
+      if (!lastResult || !window.HRVDownload || downloadBtn.disabled) return;
+      const target = lastResult;
+      const full = lastRunMode === "full";
+      downloadBtn.disabled = true;
+      if (downloadNote) downloadNote.textContent = full ? "Building your PDF…" : "Rendering your poster…";
+      try {
+        if (full) await window.HRVDownload.report(target);
+        else await window.HRVDownload.poster(target);
+        if (lastResult !== target) return;
+        if (downloadNote) {
+          downloadNote.textContent = full ? "Report downloaded." : "Poster downloaded.";
+          window.setTimeout(() => { if (downloadNote) downloadNote.textContent = ""; }, 4000);
+        }
+      } catch (err) {
+        if (lastResult === target && downloadNote) downloadNote.textContent = "Download failed. Try again.";
+      } finally {
+        if (lastResult === target) downloadBtn.disabled = false;
+      }
+    });
+  }
 
   const useSample = $("#useSample");
   if (useSample) {
