@@ -510,7 +510,8 @@ body.riot::before {
 .rc-line:nth-child(3) .track i { background: var(--accent3); }
 .rc-line:nth-child(4) .track i { background: var(--ink); }
 .rc-line:nth-child(5) .track i { background: var(--accent2); }
-.rc-line:nth-child(6) .track i { background: var(--accent3); }
+.rc-line:nth-child(6) .track i { background: #0a0a0a; }
+.rc-line:nth-child(6) .track { background: #fffdf7; }
 .rc-total { display: flex; align-items: center; justify-content: space-between; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; }
 .rc-total b { font-size: 10px; background: var(--accent2); border: 2px solid var(--ink); padding: 2px 6px; }
 .barcode { height: 30px; margin: 12px 0 6px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 10px, var(--ink) 10px 13px, transparent 13px 16px); opacity: 0.85; }
