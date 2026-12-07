@@ -13,7 +13,9 @@
   const MIN_CHARS = 40;
   const MAX_RESUME = 15000;
   const PDF_MAX_BYTES = 10 * 1024 * 1024;
-  const PDF_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const PDF_LIB = "/vendor/pdfjs/pdf.min.mjs";
+  const PDF_WORKER = "/vendor/pdfjs/pdf.worker.min.mjs";
+  const MAX_PDF_PAGES = 20;
 
   const SAMPLE = [
     "ALEX SHARMA",
@@ -518,16 +520,43 @@
 
   /* ---------------- PDF ---------------- */
 
+  let pdfLibPromise = null;
+
+  function loadPdfLib() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!pdfLibPromise) {
+      pdfLibPromise = import(PDF_LIB)
+        .then((mod) => {
+          window.pdfjsLib = mod;
+          return mod;
+        })
+        .catch(() => {
+          pdfLibPromise = null;
+          throw new Error("PDF reader couldn't load. Paste the text instead.");
+        });
+    }
+    return pdfLibPromise;
+  }
+
   async function extractPdfText(file) {
-    const lib = window.pdfjsLib;
-    if (!lib) throw new Error("PDF reader couldn't load. Paste the text instead.");
+    const lib = await loadPdfLib();
     if (lib.GlobalWorkerOptions) lib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
 
     const data = await file.arrayBuffer();
-    const pdf = await lib.getDocument({ data: data }).promise;
+    let pdf;
+    try {
+      pdf = await lib.getDocument({ data: data, isEvalSupported: false }).promise;
+    } catch (err) {
+      if (err && err.name === "PasswordException") {
+        throw new Error("That PDF is password-protected. Paste the text instead.");
+      }
+      throw new Error("Couldn't read that PDF. Try pasting the text.");
+    }
     const pages = [];
+    const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES);
+    let extracted = 0;
 
-    for (let p = 1; p <= pdf.numPages; p++) {
+    for (let p = 1; p <= pageCount; p++) {
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
       const parts = [];
@@ -536,7 +565,10 @@
         parts.push(item.str);
         if (item.hasEOL) parts.push("\n");
       });
-      pages.push(parts.join(" "));
+      const pageText = parts.join(" ");
+      pages.push(pageText);
+      extracted += pageText.length;
+      if (extracted > MAX_RESUME * 4) break;
     }
 
     const text = pages
