@@ -20,6 +20,22 @@ weaknesses and fixes.
   browser.
 - Requests use `store: false`, and the function does not log resume content.
 
+## Security
+
+- `vercel.json` sends a strict CSP (self-hosted scripts only), `nosniff`,
+  `frame-ancestors 'none'`, a referrer policy and a permissions policy.
+- `lib/security.js` enforces a per-IP limit of 8 roasts per 10 minutes plus a
+  global daily cap (default 1000). Set `KV_REST_API_URL`/`KV_REST_API_TOKEN`
+  (Vercel KV) or `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` (Upstash)
+  for durable counters; without them it falls back to per-instance memory.
+- `DAILY_ROAST_CAP` overrides the daily cap (`0` disables it).
+- `ALLOWED_ORIGINS` adds extra browser origins; same-host origins, preview
+  deployments and localhost are always allowed. The API also requires
+  `Content-Type: application/json`.
+- pdf.js 6.5.438 and jsPDF 4.2.1 are vendored in `vendor/` and served locally
+  instead of from a CDN. See `vendor/README.md`.
+- Run the tests with `node --test test` (Node 20+).
+
 ## Local preview
 
 Static files can be opened directly, but the roast needs the serverless
@@ -67,9 +83,12 @@ Interactions API, so they are not used as defaults.
 ## Files
 
 - `index.html` — the Riot landing page and roast machine
-- `api/analyze.js` — Gemini serverless endpoint, validation and rate limiting
-- `vercel.json` — gives the analyze function a 30-second timeout
-- `.env.example` — local environment template (`GEMINI_API_KEY`)
+- `api/analyze.js` — Gemini serverless endpoint, validation and response normalisation
+- `lib/security.js` — origin/content-type guards and rate limiting
+- `vercel.json` — function timeout and security headers
+- `.env.example` — local environment template
+- `vendor/` — vendored pdf.js and jsPDF builds (see `vendor/README.md`)
+- `test/` — Node test runner coverage for the security guards
 - `css/base.css` — tokens, theme, nav, buttons, page chrome
 - `css/riot.css` — Riot hero, receipt card, glitch animations, cursor field
 - `css/riot-sections.css` — rubric, machine, stats, manifesto, CTA, footer
@@ -82,8 +101,9 @@ Interactions API, so they are not used as defaults.
 - PDFs must contain selectable text. Scanned/image-only PDFs are rejected with a
   hint to paste the text (no OCR).
 - PDFs are read in the browser; only the extracted text is sent to the API.
-- Limits: 15,000 characters per resume, 10 MB per PDF, and 8 roasts per IP per
-  10 minutes (best effort on serverless).
+- Limits: 15,000 characters per resume, 10 MB per PDF, 20 pages parsed per PDF,
+  and 8 roasts per IP per 10 minutes. The rate limit is durable when KV/Upstash
+  is configured and per-instance otherwise; a global daily cap defaults to 1000.
 - The roast is blunt by design but never targets the person or protected traits.
 - Scoring runs at temperature `0` with explicit rubric anchors and
   `thinking_level: "minimal"` so the same resume lands on a stable score. A

@@ -12,10 +12,16 @@
 
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
+const {
+  clientIp,
+  allowedOrigin,
+  isJsonRequest,
+  checkRateLimit,
+  checkDailyCap
+} = require("../lib/security");
+
 const MIN_CHARS = 40;
 const MAX_CHARS = 15000;
-const WINDOW_MS = 10 * 60 * 1000;
-const WINDOW_LIMIT = 8;
 const REQUEST_TIMEOUT_MS = 14000;
 const FUNCTION_BUDGET_MS = 27000;
 
@@ -197,33 +203,6 @@ const FULL_RESPONSE_SCHEMA = {
     "fixes"
   ]
 };
-
-/* ---------------- rate limit (best effort, per warm instance) ---------------- */
-
-const buckets = new Map();
-
-function clientIp(req) {
-  const forwarded = req.headers && req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded) return forwarded.split(",")[0].trim();
-  if (req.socket && req.socket.remoteAddress) return req.socket.remoteAddress;
-  return "unknown";
-}
-
-function isRateLimited(ip) {
-  const now = Date.now();
-  if (buckets.size > 5000) {
-    for (const [key, value] of buckets) {
-      if (now > value.reset) buckets.delete(key);
-    }
-  }
-  const bucket = buckets.get(ip);
-  if (!bucket || now > bucket.reset) {
-    buckets.set(ip, { count: 1, reset: now + WINDOW_MS });
-    return false;
-  }
-  bucket.count += 1;
-  return bucket.count > WINDOW_LIMIT;
-}
 
 /* ---------------- helpers ---------------- */
 
@@ -632,10 +611,29 @@ function normalise(raw, mode) {
 /* ---------------- handler ---------------- */
 
 module.exports = async function handler(req, res) {
+  const origin = allowedOrigin(req);
+
   if (req.method === "OPTIONS") {
     res.statusCode = 204;
     res.setHeader("Allow", "POST, OPTIONS");
+    if (origin) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Max-Age", "600");
+      res.setHeader("Vary", "Origin");
+    }
     res.end();
+    return;
+  }
+
+  if (origin === null) {
+    fail(
+      res,
+      403,
+      "forbidden_origin",
+      "This origin isn't allowed to use the roast API."
+    );
     return;
   }
 
@@ -645,19 +643,31 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  if (origin) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+
+  if (!isJsonRequest(req)) {
+    fail(res, 415, "unsupported_media_type", "Send a JSON request.");
+    return;
+  }
+
   const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     fail(
       res,
       503,
       "missing_key",
-      "The roast machine isn't configured. Add GEMINI_API_KEY in Vercel and redeploy."
+      "The roast machine isn't configured yet. Try again later."
     );
     return;
   }
 
   const ip = clientIp(req);
-  if (isRateLimited(ip)) {
+  const rate = await checkRateLimit(ip);
+  if (!rate.allowed) {
+    res.setHeader("Retry-After", String(rate.retryAfter));
     fail(res, 429, "rate_limited", "Slow down. The machine needs a minute.");
     return;
   }
@@ -678,6 +688,18 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  const daily = await checkDailyCap();
+  if (!daily.allowed) {
+    res.setHeader("Retry-After", String(daily.retryAfter));
+    fail(
+      res,
+      429,
+      "daily_limit",
+      "The roast machine hit its daily limit. Try again tomorrow."
+    );
+    return;
+  }
+
   const capped = resume.length > MAX_CHARS ? resume.slice(0, MAX_CHARS) : resume;
   const models = modelList();
   const deadline = Date.now() + FUNCTION_BUDGET_MS;
@@ -688,7 +710,6 @@ module.exports = async function handler(req, res) {
     try {
       const raw = await generate(model, apiKey, capped, mode, deadline);
       const result = normalise(raw, mode);
-      res.setHeader("X-Roast-Model", model);
       send(res, 200, result);
       return;
     } catch (err) {
@@ -700,10 +721,11 @@ module.exports = async function handler(req, res) {
 
   const kind = lastError && lastError.kind;
   if (kind === "auth") {
-    fail(res, 502, "upstream_auth", "The roast machine's API key was rejected. Check GEMINI_API_KEY.");
+    fail(res, 502, "upstream_auth", "The roast machine is misconfigured. Try again later.");
     return;
   }
   if (kind === "rate") {
+    res.setHeader("Retry-After", "60");
     fail(res, 429, "rate_limited", "The roast machine is out of breath. Try again in a minute.");
     return;
   }
