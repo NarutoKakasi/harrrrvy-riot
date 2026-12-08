@@ -211,6 +211,7 @@
 .mode-top b { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
 .badge { border: 2px solid var(--ink); padding: 1px 5px; font-family: var(--font-mono); font-size: 7.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; background: var(--bg); white-space: nowrap; }
 .mode-desc { color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+.mode-note { margin: 9px 0 8px; font-size: 10px; line-height: 1.5; color: var(--ink); }
 #roastBtn { margin-top: auto; }
 #roastBtn.is-loading { cursor: progress; }
 #roastBtn.is-loading span { display: none; }
