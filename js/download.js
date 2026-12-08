@@ -120,7 +120,7 @@
 
   /* ---------------- poster ---------------- */
 
-  async function poster(result) {
+  async function posterFile(result) {
     await fontsReady();
 
     const W = 1080;
@@ -317,7 +317,12 @@
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 
     const blob = await canvasBlob(canvas);
-    saveBlob(blob, "harrrrvy-poster-" + score + ".png");
+    return { blob: blob, name: "harrrrvy-poster-" + score + ".png", score: score };
+  }
+
+  async function poster(result) {
+    const file = await posterFile(result);
+    saveBlob(file.blob, file.name);
     return true;
   }
 
@@ -699,5 +704,5 @@
     return true;
   }
 
-  window.HRVDownload = { poster: poster, report: report };
+  window.HRVDownload = { poster: poster, posterFile: posterFile, report: report, save: saveBlob };
 })();

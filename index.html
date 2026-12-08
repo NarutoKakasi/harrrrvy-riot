@@ -262,6 +262,11 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
                     <span id="downloadLabel">Download poster</span>
                   </button>
+                  <button type="button" class="btn btn-ghost btn-small share-btn magnetic" id="shareBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+                    <span>Share result</span>
+                  </button>
+                  <span class="mono hint" id="shareNote" role="status" aria-live="polite"></span>
                   <span class="mono hint" id="downloadNote" role="status" aria-live="polite"></span>
                 </div>
               </div>
@@ -309,6 +314,7 @@
             <ol class="dossier-fixes" id="dossierFixes"></ol>
           </div>
           <p class="dossier-sig"><span>&mdash; Harrrrvy</span><span>"I don't reject people. I reject weak evidence."</span></p>
+          <p class="dossier-empty mono" id="dossierEmpty" hidden>This report has no saved detail. Roast again to generate the full write-up.</p>
         </div>
         <div class="machine-foot"><span>Model HRV&ndash;9000</span><span>Runs on caffeine &amp; disappointment</span><span>No refunds</span></div>
       </div>
@@ -355,6 +361,7 @@
 <!-- pdf.js is imported on demand by js/demo.js from vendor/pdfjs/. -->
 <script src="vendor/jspdf/jspdf.umd.min.js"></script>
 <script src="js/download.js"></script>
+<script src="js/share.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/demo.js"></script>
 </body>

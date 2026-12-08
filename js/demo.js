@@ -60,6 +60,7 @@
   const dossierWeaknesses = $("#dossierWeaknesses");
   const dossierFixesBlock = $("#dossierFixesBlock");
   const dossierFixes = $("#dossierFixes");
+  const dossierEmpty = $("#dossierEmpty");
   const arc = $(".gauge-arc");
   const bars = $$(".rbar", stage);
   const modeButtons = $$(".mode");
@@ -70,6 +71,8 @@
   const downloadBtn = $("#downloadBtn");
   const downloadLabel = $("#downloadLabel");
   const downloadNote = $("#downloadNote");
+  const shareBtn = $("#shareBtn");
+  const shareNote = $("#shareNote");
 
   const R = 68;
   const C = 2 * Math.PI * R;
@@ -146,6 +149,21 @@
     }
   }
 
+  function hasDossierData(result) {
+    const d = result && result.dossier;
+    return !!(
+      d &&
+      typeof d === "object" &&
+      (d.title ||
+        d.firstGlance ||
+        d.roast ||
+        d.interviewReason ||
+        (d.strengths && d.strengths.length) ||
+        (d.weaknesses && d.weaknesses.length) ||
+        typeof d.interview === "boolean")
+    );
+  }
+
   function setHint(text) {
     const hint = $(".glass-hint", stage);
     if (hint) hint.textContent = text;
@@ -195,6 +213,8 @@
     if (resultActions) resultActions.hidden = true;
     if (downloadNote) downloadNote.textContent = "";
     if (downloadBtn) downloadBtn.disabled = false;
+    if (shareNote) shareNote.textContent = "";
+    if (shareBtn) shareBtn.disabled = false;
     if (arc) {
       arc.style.transition = "none";
       arc.style.strokeDashoffset = String(C);
@@ -263,21 +283,15 @@
       dossierEl._timer = null;
     }
 
-    const d = runMode === "full" ? result.dossier : null;
-    const has =
-      d &&
-      (d.title ||
-        d.firstGlance ||
-        d.roast ||
-        (d.strengths && d.strengths.length) ||
-        (d.weaknesses && d.weaknesses.length) ||
-        typeof d.interview === "boolean");
-
-    if (!has) {
+    if (runMode !== "full") {
       dossierEl.hidden = true;
       dossierEl.classList.remove("is-open");
       return;
     }
+
+    const d =
+      result && result.dossier && typeof result.dossier === "object" ? result.dossier : {};
+    const has = hasDossierData(result);
 
     if (dossierTitle) dossierTitle.textContent = d.title || "The resume under review";
     if (dossierQuote) dossierQuote.textContent = result.verdict || "";
@@ -302,13 +316,10 @@
     if (dossierStrengths) dossierStrengths.innerHTML = listHTML(d.strengths);
     if (dossierWeaknesses) dossierWeaknesses.innerHTML = listHTML(d.weaknesses);
     if (dossierFixes) dossierFixes.innerHTML = listHTML(result.fixes.slice(0, 3));
+    if (dossierEmpty) dossierEmpty.hidden = has;
 
     dossierEl.hidden = false;
-    dossierEl.classList.remove("is-open");
-    dossierEl._timer = window.setTimeout(() => {
-      dossierEl._timer = null;
-      if (!dossierEl.hidden) dossierEl.classList.add("is-open");
-    }, 1100);
+    dossierEl.classList.add("is-open");
   }
 
   function showResult(result, runMode) {
@@ -362,6 +373,11 @@
 
     lastResult = result;
     lastRunMode = runMode;
+    if (window.HRVShare && typeof window.HRVShare.prepare === "function") {
+      window.HRVShare.prepare(result);
+    }
+    if (shareNote) shareNote.textContent = "";
+    if (shareBtn) shareBtn.disabled = false;
     if (downloadLabel) {
       downloadLabel.textContent = runMode === "full" ? "Download report (PDF)" : "Download poster (PNG)";
     }
@@ -390,6 +406,8 @@
     if (resultActions) resultActions.hidden = true;
     if (downloadNote) downloadNote.textContent = "";
     if (downloadBtn) downloadBtn.disabled = false;
+    if (shareNote) shareNote.textContent = "";
+    if (shareBtn) shareBtn.disabled = false;
     let msg = "The machine jammed. Try again in a moment.";
     if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
       msg = "The machine took too long. Try again.";
@@ -470,7 +488,7 @@
 
     prepareRoast(runMode);
 
-    if (cached) {
+    if (cached && !(runMode === "full" && !hasDossierData(cached))) {
       setHint("Saved verdict — same resume, same score.");
       if (resultMode) {
         resultMode.textContent =
@@ -509,7 +527,7 @@
       window.clearTimeout(timeout);
       window.clearInterval(ticker);
       const result = normalise(data);
-      writeCache(key, result);
+      if (!(runMode === "full" && !hasDossierData(result))) writeCache(key, result);
       finish(result, runMode);
     } catch (err) {
       window.clearTimeout(timeout);
@@ -683,6 +701,28 @@
         if (lastResult === target && downloadNote) downloadNote.textContent = "Download failed. Try again.";
       } finally {
         if (lastResult === target) downloadBtn.disabled = false;
+      }
+    });
+  }
+
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      if (!lastResult || !window.HRVShare || shareBtn.disabled) return;
+      const target = lastResult;
+      shareBtn.disabled = true;
+      if (shareNote) shareNote.textContent = "Preparing poster…";
+      try {
+        const status = await window.HRVShare.share(target);
+        if (lastResult === target && shareNote) shareNote.textContent = status || "Shared.";
+      } catch (err) {
+        if (lastResult === target && shareNote) shareNote.textContent = "Share failed. Try again.";
+      } finally {
+        if (lastResult === target) {
+          shareBtn.disabled = false;
+          window.setTimeout(() => {
+            if (lastResult === target && shareNote) shareNote.textContent = "";
+          }, 6000);
+        }
       }
     });
   }

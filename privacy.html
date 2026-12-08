@@ -56,6 +56,7 @@
     <li>Results are returned as a JSON object: <code>{ score, dimensions, verdict, fixes, dossier }</code>. Quick roast returns <code>dossier: null</code>; full dossier returns the extended report.</li>
     <li>Results are displayed in the Roast Machine panel. A client-side cache (prefix <code>hrv:roast:v1:</code>, TTL 30 days) stores identical <code>mode + hash + length</code> results so repeat roasts are instant and reuse the saved verdict label.</li>
     <li>The Google Gemini API key is stored exclusively as a Vercel Production Secret (<code>GEMINI_API_KEY</code>). It is never sent to the browser and never logged.</li>
+    <li>If you tap <strong>Share result</strong>, your device passes the generated poster image, your score and a link to the app you choose. Harrrrvy receives nothing from that action, and the image contains no resume text.</li>
   </ol>
 
   <h2>3. Data Retention</h2>

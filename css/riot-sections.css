@@ -277,6 +277,10 @@
 .download-btn svg { width: 14px; height: 14px; flex: none; }
 .download-btn:disabled { cursor: progress; opacity: 0.7; transform: none; }
 #downloadNote { font-size: 8.5px; }
+.share-btn { display: inline-flex; align-items: center; gap: 7px; }
+.share-btn svg { width: 14px; height: 14px; flex: none; }
+.share-btn:disabled { cursor: progress; opacity: 0.7; transform: none; }
+#shareNote { font-size: 8.5px; }
 
 /* ---------- full dossier ---------- */
 .dossier {
@@ -365,6 +369,8 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+.dossier-empty { margin-top: 12px; color: var(--muted); font-size: 9px; letter-spacing: 0.04em; }
+.dossier-empty[hidden] { display: none; }
 
 .machine-foot { display: flex; justify-content: space-between; gap: 10px; padding: 9px 16px; border-top: 3px solid var(--ink); background: var(--panel2); font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 

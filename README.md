@@ -21,6 +21,9 @@ exact fixes — then exports the result as a poster or a PDF.
   never leaves your machine. Only the extracted text is posted to the API.
 - **Exportable results.** Download a 1080×1350 poster (PNG) or a multi-page A4
   dossier (PDF) with a clickable link back to the site.
+- **One-tap share.** Send the generated poster with a score message and site
+  link via the browser's native share sheet; falls back to clipboard plus a
+  poster download. The payload never includes resume text.
 - **Nothing stored.** No accounts, no database, no resume logging. The API key
   stays server-side.
 - **Zero build step.** Static HTML/CSS/JS plus one serverless function. No
@@ -66,6 +69,7 @@ in [`vendor/README.md`](vendor/README.md).
 ├── js/
 │   ├── demo.js             # PDF extraction, API call, cache, result rendering
 │   ├── download.js         # poster PNG + dossier PDF export
+│   ├── share.js            # native poster share with link fallback
 │   └── fx.js               # particles, cursor field, scroll effects
 ├── css/
 │   ├── base.css            # tokens, theme, nav, buttons
