@@ -127,8 +127,8 @@ test("returns a normalised roast without leaking the model name", async () => {
   assert.equal(res.headers["x-roast-model"], undefined);
 });
 
-test("rate limits after 8 requests", async () => {
-  for (let i = 0; i < 8; i += 1) {
+test("rate limits after 15 requests", async () => {
+  for (let i = 0; i < 15; i += 1) {
     const res = await call();
     assert.equal(res.status, 200);
   }

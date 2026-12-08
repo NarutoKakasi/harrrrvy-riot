@@ -182,7 +182,7 @@ Internal details such as the model name are never returned.
 | Request body | 200,000 characters (server safety net) |
 | PDF size | 10 MB |
 | PDF pages parsed | 20 |
-| Roasts per IP | 8 per 10 minutes |
+| Roasts per IP | 15 per 10 minutes |
 | Global roasts | 1,000 per day (configurable) |
 | Client cache | 30 days in `localStorage` (`hrv:roast:v1:`) |
 
