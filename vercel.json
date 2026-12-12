@@ -23,5 +23,9 @@
         { "key": "Cross-Origin-Resource-Policy", "value": "same-origin" }
       ]
     }
+  ],
+  "rewrites": [
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/blog/", "destination": "/blog/index.html" }
   ]
 }

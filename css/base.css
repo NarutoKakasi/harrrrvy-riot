@@ -317,6 +317,20 @@ body.has-pointer .cursor-glow { opacity: var(--glow-alpha); }
 [data-theme="roast"] .btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
 [data-theme="roast"] .logo-mark { border-radius: 4px; box-shadow: 3px 3px 0 var(--ink); }
 [data-theme="roast"] .display { letter-spacing: -0.02em; }
+
+/* --- Color-contrast fixes for roast theme (Lighthouse a11y) --- */
+
+/* Sticker elements: white on #ff2e88 had 3.5:1 contrast */
+[data-theme="roast"] .sticker { color: #141010; }
+
+/* Stamp-badge: #ff2e88 on #fff3df had 3.19:1 contrast */
+[data-theme="roast"] .stamp-badge { color: #141010; }
+
+/* .final .micro: #4d182d on #ff2e88 had 4.04:1 contrast */
+[data-theme="roast"] .final .micro { color: #141010; }
+
+/* Footer links: #6f5e52 on #12100e had 3.07:1 contrast */
+[data-theme="roast"] .footer a { color: #f7f2e8; }
 [data-theme="roast"] .tile { border: 2px solid var(--ink); background: var(--panel); box-shadow: 6px 6px 0 var(--ink); }
 [data-theme="roast"] .chip { background: var(--accent2); border-color: var(--ink); color: var(--ink); }
 [data-theme="roast"] .ticker { background: var(--accent2); }
