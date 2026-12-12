@@ -1,2 +1,4 @@
 # Keep local tests out of the deployed static site.
 test/
+# Internal SEO working docs are not part of the deployed site.
+seo/
