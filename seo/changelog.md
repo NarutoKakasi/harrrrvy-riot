@@ -38,6 +38,11 @@ All changes logged here with before/after notes. No paid tools used.
 - Blog post 1: "Resume Tips for Freshers With No Experience" — 1,400 words, FAQ, internal links
 - Blog post 2: "ATS Keywords Every Resume Needs" — 1,350 words, FAQ, internal links to /ats-checker and /review/freshers
 
+### 2026-12-13 — Blog post 3 live (Week 3 of calendar)
+- "How to Quantify Your Resume Impact" (`/blog/quantify-resume.html`) — 1,358 words, XYZ formula, 5 metric buckets, before/after rewrites, FAQPage + Article schema
+- Linked from `/blog` index card + BlogPosting schema, added to sitemap.xml
+- Internal links: freshers tips, ATS keywords, and the free roast tool (/)
+
 ### 2026-12-12 — Tool page improvements
 - Clear CTA: "Roast my resume — Free, no signup"
 - "No signup, free" messaging prominently displayed
