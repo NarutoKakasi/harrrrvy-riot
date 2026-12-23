@@ -64,6 +64,14 @@
 [data-color-scheme="dark"] .dossier-interview.is-no {
   color: #000000 !important;
 }
+[data-color-scheme="dark"] .mark {
+  background: #ffd400;
+  color: #000000;
+  padding: 0 6px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 [data-color-scheme="dark"] .btn-primary { background: var(--accent); }
 [data-color-scheme="dark"] .pdf-btn { background: var(--accent2) !important; color: #000000 !important; }
 [data-color-scheme="dark"] .mode.is-active { background: var(--accent2); }
