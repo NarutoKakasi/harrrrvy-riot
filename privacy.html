@@ -24,27 +24,53 @@
   <meta property="og:description" content="Harrrrvy Privacy Policy: We don't store your resume text, no accounts, no cookies, private by design." />
   <style>
     :root {
-      --bg: #0a0908;
-      --bg2: #12100d;
-      --panel: #161311;
-      --ink: #f7f2e8;
-      --muted: #a89f92;
-      --accent: #ff4d00;
-      --accent2: #ffb020;
+      --bg: #e8ecf1;
+      --bg2: #dde4ec;
+      --panel: #ffffff;
+      --panel2: #f2f5f8;
+      --ink: #12100e;
+      --muted: #5f5148;
+      --accent: #ff2e88;
+      --accent2: #b3121f;
+      --line: #34475b;
       --radius-md: 14px;
     }
+    [data-color-scheme="dark"] {
+      --bg: #0f1c2a;
+      --bg2: #0f1c2a;
+      --panel: #182838;
+      --panel2: #182838;
+      --ink: #e8ecf1;
+      --muted: #a9b6c4;
+      --accent: #ff2e88;
+      --accent2: #ffd400;
+      --line: #34475b;
+      color-scheme: dark;
+    }
+    [data-color-scheme="light"] { color-scheme: light; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "JetBrains Mono", ui-monospace, system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; padding: 2rem; max-width: 800px; }
+    body { margin: 0; font-family: "Space Grotesk", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; padding: 2rem; max-width: 800px; }
     h1 { font-size: 2rem; margin-top: 1rem; }
-    h2 { font-size: 1.4rem; margin: 2rem 0 1rem; border-bottom: 2px solid var(--accent2); padding-bottom: 4px; }
-    a { color: var(--accent2); text-decoration: underline; }
+    h2 { font-size: 1.4rem; margin: 2rem 0 1rem; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+    a { color: var(--ink); text-decoration: underline; }
+    a:hover { color: var(--accent); }
     pre { background: var(--panel); padding: 1rem; overflow-x: auto; border-radius: 6px; }
-    code { background: var(--panel2); padding: 2px 6px; border-radius: 3px; font-size: 90%; }
-    .last-updated { color: var(--muted); font-size: 90%; margin-top: 3rem; padding-top: 2rem; border-top: 2px solid color-mix(in srgb, var(--bg) 30%, transparent); }
+    code { background: var(--panel2); padding: 2px 6px; border-radius: 3px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 90%; }
+    .last-updated { color: var(--muted); font-size: 90%; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+    .theme-toggle { position: fixed; top: 16px; right: 16px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+    .theme-toggle:hover { background: var(--panel2); }
+    .theme-toggle:active { filter: brightness(0.94); }
+    .theme-toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .theme-toggle svg { width: 20px; height: 20px; display: block; }
+    .theme-toggle [hidden] { display: none !important; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   </style>
+  <script>(function(){try{var t=localStorage.getItem("harrrrvy-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-color-scheme",t);}catch(e){document.documentElement.setAttribute("data-color-scheme",window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}})();</script>
+  <script defer src="/js/theme.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+  <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
   <h1>Privacy Policy</h1>
 
   <p><strong>Effective date:</strong> December 2026</p>

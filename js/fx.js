@@ -72,6 +72,13 @@
     b.addEventListener("click", () => setTheme(b.dataset.setTheme));
   });
 
+  // Light/dark toggle (js/theme.js) asks fx.js to rebuild particle sprites.
+  window.__refreshFxPalette = function () {
+    palette = readPalette();
+    spriteA = makeSprite(palette.accent);
+    spriteB = makeSprite(palette.accent2);
+  };
+
   /* ---------------- ember particle field ---------------- */
   const canvas = $("#fx");
   const ctx = canvas ? canvas.getContext("2d") : null;
